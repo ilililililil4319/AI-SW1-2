@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import Layout from './components/layout/Layout.jsx';
 import HomePage from './pages/HomePage.jsx';
 import TilListPage from './pages/TilListPage.jsx';
+import TilDetailPage from './pages/TilDetailPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -11,6 +12,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/tils" element={<TilListPage />} />
+        <Route path="/tils/:id" element={<TilDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
