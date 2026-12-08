@@ -27,6 +27,9 @@ export default function Header() {
           <NavLink to="/tils" className={linkClass} end>
             TIL 목록
           </NavLink>
+          <NavLink to="/tils/new" className={linkClass}>
+            새 TIL
+          </NavLink>
           {user ? (
             <>
               <NavLink to="/profile" className={linkClass}>

@@ -6,6 +6,8 @@ import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import TilListPage from './pages/TilListPage.jsx';
 import TilDetailPage from './pages/TilDetailPage.jsx';
+import TilNewPage from './pages/TilNewPage.jsx';
+import TilEditPage from './pages/TilEditPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
@@ -19,6 +21,8 @@ export default function App() {
         <Route path="/tils/:id" element={<TilDetailPage />} />
         {/* 로그인해야 들어갈 수 있는 화면 */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/tils/new" element={<TilNewPage />} />
+          <Route path="/tils/:id/edit" element={<TilEditPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
