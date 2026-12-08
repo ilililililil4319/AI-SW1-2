@@ -95,7 +95,7 @@ def fake_jwt(user_id, email):
 
 
 def seed_rows(n=5, owner=None, start_id=1):
-    cats = ["React", "JavaScript", "HTML/CSS", "Git", "Python", "Docker", "AI", "기타"]
+    cats = ["React", "올인원교육", "창업특강", "Git", "독서", "Docker", "AI", "기타"]
     rows = []
     for i in range(n):
         day = 1 + i % 28

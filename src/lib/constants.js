@@ -1,5 +1,6 @@
 // constants.js — 여러 파일이 같이 쓰는 기준값. 바꿀 일이 생기면 여기 한 곳만 고친다.
-export const CATEGORIES = ['React', 'JavaScript', 'HTML/CSS', 'Git', 'Python', 'Docker', 'AI', '기타'];
+// 코딩 공부뿐 아니라 올인원교육, 창업특강, 독서에서 배운 것도 함께 기록한다
+export const CATEGORIES = ['올인원교육', '창업특강', '독서', 'React', 'JavaScript', 'Git', 'Python', 'Docker', 'AI', '기타'];
 
 export const LIMITS = {
   titleMax: 100, // 제목 최대 글자 수

@@ -1,5 +1,5 @@
 -- schema.sql — Supabase 대시보드 → SQL Editor → New query 에 통째로 붙여 넣고 Run
--- 1) tils 표 만들기  2) 보안 규칙(RLS)  3) 예시 데이터 5개
+-- 1) tils 표 만들기  2) 보안 규칙(RLS)  3) 예시 데이터 6개
 -- 여러 번 실행해도 안전하다 (이미 있으면 건너뜀)
 
 -- 1. 표(테이블): TIL 한 개 = 한 줄
@@ -43,6 +43,7 @@ select * from (values
   ('props와 state의 차이', 'props는 부모가 주는 값(읽기 전용), state는 컴포넌트가 스스로 바꾸는 값.' || chr(10) || 'state가 바뀌면 다시 그린다.', 'React', date '2026-12-05', null::uuid),
   ('useEffect 의존성 배열', '[] 이면 처음 한 번, [id] 이면 id가 바뀔 때마다 실행된다. 데이터 요청은 여기서.', 'React', date '2026-12-07', null::uuid),
   ('git switch -c', '새 브랜치를 만들고 바로 이동한다. checkout -b 와 같은 일.', 'Git', date '2026-11-17', null::uuid),
+  ('배운 것은 그날 정리한다', '올인원교육, 창업특강, 책에서 배운 것을 하루가 지나기 전에 세 줄로 남긴다.' || chr(10) || '다시 볼 때 내 말로 적은 것이 가장 오래 남는다.', '독서', date '2026-12-06', null::uuid),
   ('.env 는 올리지 않는다', 'API 키는 .env 에 두고 .gitignore 에 .env 를 넣는다. 배포할 때는 Vercel 환경 변수에 따로 등록.', '기타', date '2026-12-08', null::uuid)
 ) as seed(title, content, category, learned_on, user_id)
 where not exists (select 1 from public.tils);

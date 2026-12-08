@@ -99,7 +99,9 @@ textarea.input { resize: vertical; }
 .badge-4 { background: #dcfce7; color: #15803d; }
 .badge-5 { background: #dbeafe; color: #1d4ed8; }
 .badge-6 { background: #f3e8ff; color: #7e22ce; }
-.badge-7 { background: #f3f4f6; color: #374151; }
+.badge-7 { background: #ecfeff; color: #0e7490; }
+.badge-8 { background: #fef3c7; color: #92400e; }
+.badge-9 { background: #f3f4f6; color: #374151; }
 
 .til-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .til-card { padding: 0; transition: transform 0.15s, box-shadow 0.15s; height: 100%; }
