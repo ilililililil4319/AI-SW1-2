@@ -294,7 +294,8 @@ def check_routing(browser, base):
     links = {a.inner_text(): a.get_attribute("href") for a in page.locator("header a").all()}
     ok("헤더 링크: 홈, TIL 목록, 새 TIL, 로그인", all(k in links for k in ["📘 Haha의 TIL", "TIL 목록", "새 TIL", "로그인"]), links)
     page.get_by_role("link", name="TIL 목록").click()
-    page.wait_for_selector(".til-card")
+    page.wait_for_url(re.compile(r"/tils$"))
+    page.wait_for_function("document.querySelectorAll('.til-card').length === 5")  # 홈 카드 3장이 아니라 목록 5장이 그려질 때까지
     ok("네비 클릭 → /tils (새로고침 없이 이동)", page.url.endswith("/tils") and page.locator(".til-card").count() == 5)
     ok("지금 메뉴에 active 표시", "active" in page.get_by_role("link", name="TIL 목록").get_attribute("class"))
     page.locator(".til-card a").first.click()
