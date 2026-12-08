@@ -1,0 +1,19 @@
+# 의존성, 빌드 결과
+node_modules/
+dist/
+.e2e-dist/
+
+# 비밀 값 (Supabase 주소와 키) — 절대 올리지 않는다
+.env
+.env.local
+.env.*.local
+
+# 테스트용 파이썬 가상환경과 임시 파일
+.venv/
+__pycache__/
+*.pyc
+.demo/
+
+# 운영체제, 편집기
+.DS_Store
+Thumbs.db
