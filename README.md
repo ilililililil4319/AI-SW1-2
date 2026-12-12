@@ -407,7 +407,7 @@ flowchart TB
 
 📸 Node 설치(`node -v`, `npm -v`): ![Node](docs/screenshots/node-version.png)
 
-📸 개발 서버 `npm run dev` (진짜 Supabase 데이터): ![개발 서버](docs/screenshots/npm-run-dev.png)
+📸 개발 서버 `npm run dev` (localhost:5173): ![개발 서버](docs/screenshots/npm-run-dev.png)
 
 ### 12-2. 라우팅
 
@@ -463,7 +463,7 @@ flowchart TB
 
 📸 SQL Editor에서 `schema.sql` 실행: ![SQL](docs/screenshots/supabase-sql.png)
 
-📸 Supabase Table Editor의 tils 표 (예시 데이터, RLS 규칙 4개): ![표](docs/screenshots/supabase-table.png)
+📸 Supabase Table Editor의 tils 표 (칸 구성, RLS 규칙 4개): ![표](docs/screenshots/supabase-table.png)
 
 📸 이메일 인증 끄기 (평가자가 바로 가입): ![Auth](docs/screenshots/supabase-auth.png)
 
@@ -510,7 +510,7 @@ flowchart TB
 
 📸 배포 완료: ![배포](docs/screenshots/deploy.png)
 
-📸 배포 주소에서 진짜 데이터: ![배포 사이트](docs/screenshots/deploy-site.png)
+📸 배포 주소에서 로그인한 화면: ![배포 사이트](docs/screenshots/deploy-site.png)
 
 ## 13. 보너스 과제
 
