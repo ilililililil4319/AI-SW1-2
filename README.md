@@ -407,7 +407,7 @@ flowchart TB
 
 📸 Node 설치(`node -v`, `npm -v`): ![Node](docs/screenshots/node-version.png)
 
-📸 개발 서버 `npm run dev` (localhost:5173): ![개발 서버](docs/screenshots/npm-run-dev.png)
+📸 개발 서버 `npm run dev`에서 TIL 목록 (진짜 Supabase 데이터 8개): ![개발 서버](docs/screenshots/npm-run-dev.png)
 
 ### 12-2. 라우팅
 
@@ -475,7 +475,7 @@ HTTP 401: {"code": "42501", … "message": "permission denied for table tils"}
 
 📸 SQL Editor에서 `schema.sql` 실행: ![SQL](docs/screenshots/supabase-sql.png)
 
-📸 Supabase Table Editor의 tils 표 (칸 구성, RLS 규칙 4개): ![표](docs/screenshots/supabase-table.png)
+📸 Supabase Table Editor의 tils 표 (8 records, RLS 규칙 4개): ![표](docs/screenshots/supabase-table.png)
 
 📸 이메일 인증 끄기 (평가자가 바로 가입): ![Auth](docs/screenshots/supabase-auth.png)
 
