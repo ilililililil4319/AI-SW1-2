@@ -1,4 +1,6 @@
-# AI-SW1-2 · 버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기
+# AI-SW1-2 · Haha의 TIL 노트
+
+### 버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기
 
 React로 만든 SPA "Haha의 TIL 노트"입니다. 오늘 배운 것(TIL, Today I Learned)을 Supabase에 등록·조회·수정·삭제하고, Vercel로 배포했습니다.
 
