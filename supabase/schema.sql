@@ -1,5 +1,5 @@
 -- schema.sql — Supabase 대시보드 → SQL Editor → New query 에 통째로 붙여 넣고 Run
--- 1) tils 표 만들기  2) 보안 규칙(RLS)  3) 예시 데이터 6개
+-- 1) tils 표 만들기  2) API 접근 권한(GRANT)  3) 보안 규칙(RLS)  4) 예시 데이터 6개
 -- 여러 번 실행해도 안전하다 (이미 있으면 건너뜀)
 
 -- 1. 표(테이블): TIL 한 개 = 한 줄
@@ -17,7 +17,14 @@ create table if not exists public.tils (
 create index if not exists tils_learned_on_idx on public.tils (learned_on desc, id desc);
 create index if not exists tils_user_id_idx on public.tils (user_id);
 
--- 2. RLS(Row Level Security, 줄 단위 보안): 키가 공개되어도 규칙대로만 읽고 쓸 수 있다
+-- 2. GRANT: 앱(Data API)이 이 표에 닿을 수 있게 허락하기
+-- 2026년부터 새 Supabase 프로젝트는 새 표를 API에 자동으로 열어 주지 않는다.
+-- 이 줄이 없으면 RLS 규칙이 있어도 "permission denied for table tils"(42501)로 막힌다.
+-- 로그인 안 한 사람(anon)은 읽기만, 로그인한 사람(authenticated)은 읽기·쓰기·수정·삭제 → 세부 규칙은 아래 RLS
+grant select on table public.tils to anon;
+grant select, insert, update, delete on table public.tils to authenticated;
+
+-- 3. RLS(Row Level Security, 줄 단위 보안): 키가 공개되어도 규칙대로만 읽고 쓸 수 있다
 alter table public.tils enable row level security;
 
 drop policy if exists "누구나 읽기" on public.tils;
@@ -36,7 +43,7 @@ drop policy if exists "내 글만 삭제" on public.tils;
 create policy "내 글만 삭제" on public.tils
   for delete to authenticated using (auth.uid() = user_id);
 
--- 3. 예시 데이터 (주인 없음 → 누구나 읽기만 가능). 표가 비어 있을 때만 넣는다
+-- 4. 예시 데이터 (주인 없음 → 누구나 읽기만 가능). 표가 비어 있을 때만 넣는다
 insert into public.tils (title, content, category, learned_on, user_id)
 select * from (values
   ('컴포넌트는 레고 블록', '화면을 Button, Card 같은 작은 조각으로 나누면 여러 곳에서 다시 쓸 수 있다.' || chr(10) || '페이지는 조각을 조립만 한다.', 'React', date '2026-12-04', null::uuid),

@@ -169,6 +169,7 @@ bash scripts/run_all.sh
 | "환경 변수 설정이<br>빠졌습니다" (내 PC) | `.env`가 없거나 이름이 틀림<br>→ 4단계, `VITE_` 확인 후 `npm run dev` |
 | 같은 화면 (배포 주소) | Vercel에 환경 변수 없음<br>→ 6단계 4번, Redeploy |
 | "요청에<br>실패했습니다" | 주소·키 오타, 표 없음<br>→ 3-2 SQL, `.env` 값 확인 |
+| 홈부터<br>"권한이 없습니다" | GRANT 없음 (새 프로젝트)<br>→ 최신 `schema.sql`을 다시 Run |
 | 저장하면<br>"권한이 없습니다" | 로그인 안 함 (RLS 규칙)<br>→ 로그인 후 다시 |
 | "메일함에서<br>인증 링크" | Confirm email이 켜짐<br>→ 3-3 |
 | 새로고침하면<br>Vercel 404 | `vercel.json` 없음<br>→ `git pull` 후 다시 배포 |

@@ -206,6 +206,7 @@ AI-SW1-2/
 | `테이블 (표)`<br>`[테이블]` | 줄(row) = TIL 하나, 칸(column) = 제목, 날짜 … |
 | `CRUD`<br>`[크루드]` | Create 등록, Read 조회,<br>Update 수정, Delete 삭제 |
 | `SQL`<br>`[에스큐엘]` | DB에 내리는 명령 글자.<br>`create table`, `select` |
+| `GRANT`<br>`[그랜트]` | 어떤 역할(anon, authenticated)이<br>표에 닿을 수 있는지 허락하는 SQL.<br>RLS보다 먼저 검사한다 |
 | `RLS`<br>`[알엘에스]` | Row Level Security. 줄마다 누가<br>읽고 쓸 수 있는지 정하는 DB 규칙 |
 | `auth.uid()`<br>`[오스 유아이디]` | 지금 로그인한 사람의 번호 (DB 안에서) |
 | `anon key`<br>`[어논 키]` | 브라우저용 공개 키. 공개돼도 RLS가 막는다<br>(새 이름: publishable key) |
@@ -590,6 +591,15 @@ bash scripts/run_all.sh      # 00~12 → "완료!"
 | 확인 | 실패한 순간의 카드 수가 5가 아니라 3 |
 | 해결 | 주소가 `/tils`가 될 때 + 카드 5장이 될 때까지 기다림.<br>3번 연속 17/17 ✅ (커밋 `Fix: 라우팅 테스트…`) |
 
+### 16-5. 표를 만들었는데 목록이 "권한이 없습니다" (새 프로젝트의 GRANT)
+
+| 단계 | 내용 |
+| --- | --- |
+| 문제 | `schema.sql`로 표와 RLS 규칙을 만들고<br>`npm run dev`로 열었더니 홈이<br>"요청에 실패했습니다. 권한이 없습니다." ❌ |
+| 원인 가설 | 읽기 규칙("누구나 읽기")이 있는데도 막힘<br>→ RLS보다 앞 단계에서 막히는 것 같다 |
+| 확인 | Supabase 변경 공지: 2026년부터 새 프로젝트는<br>새 표를 Data API에 자동으로 열지 않고,<br>GRANT가 없으면 `42501 permission denied`.<br>Postgres는 RLS보다 GRANT를 먼저 본다 |
+| 해결 | `schema.sql`에 GRANT 두 줄 추가<br>(anon = 읽기만, authenticated = 읽기·쓰기·수정·삭제)<br>→ 세부 권한은 그대로 RLS가 판단 ✅ |
+
 ## 17. AI(Claude) 사용 로그 요약
 
 | 사용 작업 | 이유 | 검증 방법 |
@@ -775,3 +785,4 @@ TIL이 아주 많아지면 어디가 느려지는지 실제로 측정했습니�
 - 앞 과제: [E1-1](https://github.com/ilililililil4319/E1-1), [E1-2](https://github.com/ilililililil4319/E1-2), [E1-3](https://github.com/ilililililil4319/E1-3), [AI-SW1-1](https://github.com/ilililililil4319/AI-SW1-1)
 - React 공식 문서(한국어): https://ko.react.dev/
 - Supabase React 시작하기: https://supabase.com/docs/guides/getting-started/quickstarts/reactjs
+- Supabase 변경 공지 (새 표는 GRANT 필요, 16-5장): https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically

@@ -102,6 +102,7 @@ def crud():
         ok(f"{name} → supabase .{verb}()", f"export async function {name}" in api and f".{verb}(" in api)
     schema = read("supabase/schema.sql")
     ok("schema.sql: RLS 켜기 + 규칙 4개(읽기, 쓰기, 수정, 삭제)", "enable row level security" in schema and schema.count("create policy") == 4)
+    ok("schema.sql: API 접근 GRANT (anon 읽기, authenticated 읽기·쓰기)", "grant select on table public.tils to anon" in schema and "to authenticated;" in schema)
 
 
 def security():
