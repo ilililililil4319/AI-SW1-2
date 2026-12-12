@@ -2,7 +2,7 @@
 
 React로 만든 SPA "Haha의 TIL 노트"입니다. 오늘 배운 것(TIL, Today I Learned)을 Supabase에 등록·조회·수정·삭제하고, Vercel로 배포했습니다.
 
-- 🔗 배포 사이트: ⏳ Vercel 배포 후 채움
+- 🔗 배포 사이트: https://ai-sw-1-2.vercel.app
 - 📦 GitHub 저장소: https://github.com/ilililililil4319/AI-SW1-2
 - 📄 미션: 코디세이 AI/SW 기초 · 웹 기초와 프론트엔드 "버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기"
 - 🤖 실행 로그: [docs/logs/](docs/logs/)
@@ -405,7 +405,9 @@ flowchart TB
 ✅ 핵심 데이터 1종류 (tils 표 하나만 사용)
 ```
 
-📸 개발 서버 `npm run dev`: ![개발 서버](docs/screenshots/npm-run-dev.png)
+📸 Node 설치(`node -v`, `npm -v`): ![Node](docs/screenshots/node-version.png)
+
+📸 개발 서버 `npm run dev` (진짜 Supabase 데이터): ![개발 서버](docs/screenshots/npm-run-dev.png)
 
 ### 12-2. 라우팅
 
@@ -459,7 +461,11 @@ flowchart TB
 ✅ 로그인 없이 직접 POST → 401 (RLS 규칙)
 ```
 
-📸 Supabase Table Editor의 tils 표: ![표](docs/screenshots/supabase-table.png)
+📸 SQL Editor에서 `schema.sql` 실행: ![SQL](docs/screenshots/supabase-sql.png)
+
+📸 Supabase Table Editor의 tils 표 (예시 6줄, RLS 규칙 4개): ![표](docs/screenshots/supabase-table.png)
+
+📸 이메일 인증 끄기 (평가자가 바로 가입): ![Auth](docs/screenshots/supabase-auth.png)
 
 ### 12-6. 폼 UX
 
@@ -500,8 +506,11 @@ flowchart TB
 ⏳ 배포 후 채움
 ```
 
-📸 Vercel 환경 변수: ![Vercel 환경 변수](docs/screenshots/vercel-env.png)
-📸 배포 주소: ![배포](docs/screenshots/deploy.png)
+📸 Vercel 환경 변수 (값은 가려짐): ![Vercel 환경 변수](docs/screenshots/vercel-env.png)
+
+📸 배포 완료: ![배포](docs/screenshots/deploy.png)
+
+📸 배포 주소에서 진짜 데이터: ![배포 사이트](docs/screenshots/deploy-site.png)
 
 ## 13. 보너스 과제
 
@@ -597,8 +606,19 @@ bash scripts/run_all.sh      # 00~12 → "완료!"
 | --- | --- |
 | 문제 | `schema.sql`로 표와 RLS 규칙을 만들고<br>`npm run dev`로 열었더니 홈이<br>"요청에 실패했습니다. 권한이 없습니다." ❌ |
 | 원인 가설 | 읽기 규칙("누구나 읽기")이 있는데도 막힘<br>→ RLS보다 앞 단계에서 막히는 것 같다 |
+| 화면 | ![권한 오류](docs/screenshots/trouble-grant.png) |
 | 확인 | Supabase 변경 공지: 2026년부터 새 프로젝트는<br>새 표를 Data API에 자동으로 열지 않고,<br>GRANT가 없으면 `42501 permission denied`.<br>Postgres는 RLS보다 GRANT를 먼저 본다 |
 | 해결 | `schema.sql`에 GRANT 두 줄 추가<br>(anon = 읽기만, authenticated = 읽기·쓰기·수정·삭제)<br>→ 세부 권한은 그대로 RLS가 판단 ✅ |
+
+### 16-6. 배포 주소에서만 "알 수 없는 오류" (환경 변수 값이 바뀜)
+
+| 단계 | 내용 |
+| --- | --- |
+| 문제 | 내 PC(`npm run dev`)는 되는데<br>Vercel 주소에서는 "요청에 실패했습니다.<br>알 수 없는 오류" ❌ |
+| 원인 가설 | 같은 코드라면 다른 것은 환경 변수 값뿐 |
+| 확인 | F12 Network에 `tils` 요청이 0개<br>→ 요청을 만들기도 전에 실패.<br>Vercel의 `VITE_SUPABASE_ANON_KEY` 값이<br>`…supabase.co`로 끝남 = 키 칸에 주소를 넣음 |
+| 해결 | 두 변수를 지우고 다시 만듦<br>(종류는 Config: `VITE_` 값은 원래 공개용이라<br>Sensitive로는 저장되지 않음) → Redeploy ✅ |
+| 덧붙인 개선 | 오류 이유를 고를 때 HTTP 상태 번호도 쓰게 고침<br>(키가 틀리면 "키가 맞지 않습니다. 환경 변수<br>(VITE_SUPABASE_ANON_KEY)를 확인해 주세요.") |
 
 ## 17. AI(Claude) 사용 로그 요약
 

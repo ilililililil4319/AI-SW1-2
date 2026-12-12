@@ -139,6 +139,8 @@ E2E_PASSWORD=가입한_비밀번호
 | `VITE_SUPABASE_URL` | `.env`와 같은 값 |
 | `VITE_SUPABASE_ANON_KEY` | `.env`와 같은 값 |
 
+변수 종류는 Config(자물쇠 끔)로 만든다. `VITE_` 값은 원래 브라우저에 공개되는 값이라 Sensitive로는 저장되지 않는다. 키 칸 값은 `sb_publishable_`로 시작해야 한다(`…supabase.co`로 끝나면 주소를 잘못 넣은 것).
+
 5. Deploy → 1분 뒤 축하 화면 → 주소(`https://○○○.vercel.app`) 복사 📸 `deploy.png`
 6. `.env`에 한 줄 추가: `DEPLOY_URL=https://○○○.vercel.app`
 
@@ -168,6 +170,7 @@ bash scripts/run_all.sh
 | --- | --- |
 | "환경 변수 설정이<br>빠졌습니다" (내 PC) | `.env`가 없거나 이름이 틀림<br>→ 4단계, `VITE_` 확인 후 `npm run dev` |
 | 같은 화면 (배포 주소) | Vercel에 환경 변수 없음<br>→ 6단계 4번, Redeploy |
+| 배포 주소만 "알 수<br>없는 오류", "키가 맞지 않습니다" | 키 칸에 주소가 들어감<br>→ 변수 지우고 Config로 다시, Redeploy |
 | "요청에<br>실패했습니다" | 주소·키 오타, 표 없음<br>→ 3-2 SQL, `.env` 값 확인 |
 | 홈부터<br>"권한이 없습니다" | GRANT 없음 (새 프로젝트)<br>→ 최신 `schema.sql`을 다시 Run |
 | 저장하면<br>"권한이 없습니다" | 로그인 안 함 (RLS 규칙)<br>→ 로그인 후 다시 |
