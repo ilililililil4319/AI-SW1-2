@@ -64,7 +64,7 @@ https://supabase.com/dashboard → Continue with GitHub → New project
 
 왼쪽 SQL Editor → New query → [supabase/schema.sql](../supabase/schema.sql) 내용을 전부 붙여 넣기 → Run → `Success. No rows returned` 📸 `supabase-sql.png`
 
-왼쪽 Table Editor → `tils` 표에 예시 6줄 📸 `supabase-table.png`
+왼쪽 Table Editor → `tils` 표에 예시 8줄 📸 `supabase-table.png`
 
 ### 3-3. 로그인 설정 (이메일 인증 끄기)
 

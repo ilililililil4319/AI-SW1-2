@@ -463,7 +463,7 @@ flowchart TB
 
 📸 SQL Editor에서 `schema.sql` 실행: ![SQL](docs/screenshots/supabase-sql.png)
 
-📸 Supabase Table Editor의 tils 표 (예시 6줄, RLS 규칙 4개): ![표](docs/screenshots/supabase-table.png)
+📸 Supabase Table Editor의 tils 표 (예시 데이터, RLS 규칙 4개): ![표](docs/screenshots/supabase-table.png)
 
 📸 이메일 인증 끄기 (평가자가 바로 가입): ![Auth](docs/screenshots/supabase-auth.png)
 
