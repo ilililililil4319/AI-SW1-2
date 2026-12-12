@@ -1,6 +1,6 @@
 # AI-SW1-2 · 버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기
 
-**React**로 만든 SPA "Haha의 TIL 노트"입니다. 오늘 배운 것(TIL, Today I Learned)을 **Supabase**에 등록·조회·수정·삭제하고, **Vercel**로 배포했습니다.
+React로 만든 SPA "Haha의 TIL 노트"입니다. 오늘 배운 것(TIL, Today I Learned)을 Supabase에 등록·조회·수정·삭제하고, Vercel로 배포했습니다.
 
 - 🔗 배포 사이트: ⏳ Vercel 배포 후 채움
 - 📦 GitHub 저장소: https://github.com/ilililililil4319/AI-SW1-2
@@ -40,23 +40,23 @@
 
 ## 1. 프로젝트 소개
 
-**미션 목표**: React로 SPA 하나를 끝까지 만들고, **"사용자 이벤트 → 상태 변화 → 렌더링 변화"**가 어떻게 이어지는지 결과물로 확인한다. 데이터는 Supabase(원격 DB)에 저장하고, 로딩/에러/빈 상태를 모든 화면에서 같은 방식으로 보여 준다.
+미션 목표: React로 SPA 하나를 끝까지 만들고, "사용자 이벤트 → 상태 변화 → 렌더링 변화"가 어떻게 이어지는지 결과물로 확인한다. 데이터는 Supabase(원격 DB)에 저장하고, 로딩/에러/빈 상태를 모든 화면에서 같은 방식으로 보여 준다.
 
 | 구분 | 내용 |
 | --- | --- |
 | 핵심 도구 | React 19, React Router 7, Vite 7,<br>Supabase(DB, 로그인), Vercel(배포) |
 | 언어, 스타일 | JavaScript(JSX), 순수 CSS 한 파일<br>(미션: TypeScript, UI 라이브러리는 선택) |
-| 핵심 가치 | 페이지는 **조립만**, 화면 부품은 **components/**,<br>데이터 흐름은 **hooks/** 로 나눠<br>"어디서 무엇이 바뀌는지" 한눈에 |
+| 핵심 가치 | 페이지는 조립만, 화면 부품은 components/,<br>데이터 흐름은 hooks/ 로 나눠<br>"어디서 무엇이 바뀌는지" 한눈에 |
 
-**서비스 주제: TIL(오늘 배운 것) 기록**
+#### 서비스 주제: TIL(오늘 배운 것) 기록
 
 | 항목 | 내용 |
 | --- | --- |
 | 핵심 데이터 | TIL 한 개 = 제목, 내용, 분류, 배운 날짜<br>(Supabase `tils` 표 하나) |
-| 고른 이유 | 요즘 올인원교육, 창업특강, 독서 등<br>배울 기회가 많아 **배운 것을 정리해 둘 곳**이<br>필요했다. 데이터 1종류라 CRUD에 집중하기 좋다 |
-| 누가 쓰나 | 읽기는 누구나, 쓰기·수정·삭제는<br>로그인한 사람이 **내 글만** |
+| 고른 이유 | 요즘 올인원교육, 창업특강, 독서 등<br>배울 기회가 많아 배운 것을 정리해 둘 곳이<br>필요했다. 데이터 1종류라 CRUD에 집중하기 좋다 |
+| 누가 쓰나 | 읽기는 누구나, 쓰기·수정·삭제는<br>로그인한 사람이 내 글만 |
 
-**기능 목록**
+#### 기능 목록
 
 | 주소 (라우트) | 화면 | 하는 일 |
 | --- | --- | --- |
@@ -75,19 +75,19 @@
 
 미션의 "스스로 설명할 수 있어야 한다" 5개와 한 줄 답입니다.
 
-**Q1. React에서 컴포넌트가 왜 필요하고, 어떤 기준으로 쪼갰나?**
-→ 같은 모양을 여러 곳에서 **다시 쓰고**, 고칠 곳을 **한 군데로** 모으려고. 기준은 세 층: ① `components/ui/` = 어느 서비스에나 쓰는 부품(Button, Input, StatusView), ② `components/til/` = TIL에만 쓰는 부품(TilCard, TilForm), ③ `pages/` = 주소 하나당 화면 하나, 부품을 **조립만** 한다.
+#### Q1. React에서 컴포넌트가 왜 필요하고, 어떤 기준으로 쪼갰나?
+→ 같은 모양을 여러 곳에서 다시 쓰고, 고칠 곳을 한 군데로 모으려고. 기준은 세 층: ① `components/ui/` = 어느 서비스에나 쓰는 부품(Button, Input, StatusView), ② `components/til/` = TIL에만 쓰는 부품(TilCard, TilForm), ③ `pages/` = 주소 하나당 화면 하나, 부품을 조립만 한다.
 
-**Q2. props와 state의 차이, 상태를 어디에 두었나?**
-→ props는 부모가 주는 **읽기 전용** 값, state는 컴포넌트가 **스스로 바꾸는** 값. 여러 컴포넌트가 같이 봐야 하는 값은 **위로 끌어올렸다**: 필터 값은 `TilListPage`(주소 `?category=`)에 두고 `FilterBar`에는 props로 내려 준다(하향), `FilterBar`는 `onChange`로 알리기만 한다(상향). 로그인 사용자처럼 앱 전체가 보는 값은 Context(`AuthContext`).
+#### Q2. props와 state의 차이, 상태를 어디에 두었나?
+→ props는 부모가 주는 읽기 전용 값, state는 컴포넌트가 스스로 바꾸는 값. 여러 컴포넌트가 같이 봐야 하는 값은 위로 끌어올렸다: 필터 값은 `TilListPage`(주소 `?category=`)에 두고 `FilterBar`에는 props로 내려 준다(하향), `FilterBar`는 `onChange`로 알리기만 한다(상향). 로그인 사용자처럼 앱 전체가 보는 값은 Context(`AuthContext`).
 
-**Q3. useEffect가 언제 실행되고, 의존성과 데이터 요청은 어떤 관계인가?**
-→ 화면을 그린 **뒤에** 실행되고, 의존성 배열 안 값이 **바뀔 때마다** 다시 실행된다. `useTils`는 `[category, search, sort, …]`가 의존성이라 분류를 바꾸면 자동으로 다시 요청한다. 정리 함수(`return () => { ignore = true }`)로 늦게 도착한 옛 응답이 새 결과를 덮어쓰지 않게 했다.
+#### Q3. useEffect가 언제 실행되고, 의존성과 데이터 요청은 어떤 관계인가?
+→ 화면을 그린 뒤에 실행되고, 의존성 배열 안 값이 바뀔 때마다 다시 실행된다. `useTils`는 `[category, search, sort, …]`가 의존성이라 분류를 바꾸면 자동으로 다시 요청한다. 정리 함수(`return () => { ignore = true }`)로 늦게 도착한 옛 응답이 새 결과를 덮어쓰지 않게 했다.
 
-**Q4. 비동기 흐름에서 로딩/성공/실패/빈 상태를 UI로 어떻게 표현했나?**
-→ 훅이 `status`를 `'loading' → 'success' | 'error'`로 바꾸고, 페이지는 `<StatusView>` 하나에 넘긴다. StatusView가 스피너 / "요청에 실패했습니다. 다시 시도하세요." + 이유 + 다시 시도 / "표시할 데이터가 없습니다." / 진짜 내용 중 하나를 그린다. 홈, 목록, 상세, 수정, 내 정보 **5개 화면이 같은 컴포넌트**를 쓴다.
+#### Q4. 비동기 흐름에서 로딩/성공/실패/빈 상태를 UI로 어떻게 표현했나?
+→ 훅이 `status`를 `'loading' → 'success' | 'error'`로 바꾸고, 페이지는 `<StatusView>` 하나에 넘긴다. StatusView가 스피너 / "요청에 실패했습니다. 다시 시도하세요." + 이유 + 다시 시도 / "표시할 데이터가 없습니다." / 진짜 내용 중 하나를 그린다. 홈, 목록, 상세, 수정, 내 정보 5개 화면이 같은 컴포넌트를 쓴다.
 
-**Q5. "하나의 기능"에서 라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링은 어떻게 이어지나?**
+#### Q5. "하나의 기능"에서 라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링은 어떻게 이어지나?
 → "TIL 등록" 예: 주소 `/tils/new` → `TilNewPage` → `TilForm`이 입력값을 state로 관리 → `submit` 이벤트 → `useForm`이 검사 후 `submitting: true`(버튼 잠금) → `createTil()`로 Supabase 저장 → 성공하면 `showToast()`(알림 상태) + `navigate('/tils/새번호')` → 상세 화면이 그려진다.
 
 ## 3. 프로젝트 개요 및 산출물 구성
@@ -156,13 +156,13 @@ AI-SW1-2/
 이 과제에서 처음 나온 용어·명령만 모았습니다. 터미널, Git, Python, Docker, HTML/CSS/JS 기초는 앞 과제 README에 있습니다.
 ([E1-1](https://github.com/ilililililil4319/E1-1) · [E1-2](https://github.com/ilililililil4319/E1-2) · [E1-3](https://github.com/ilililililil4319/E1-3) · [AI-SW1-1](https://github.com/ilililililil4319/AI-SW1-1))
 
-**보는 법**: `[ ]` 안은 읽는 법, 붉은 $`\color{red}{\vee}`$ = 띄어쓰기 한 칸, 예) `npm run dev` → `npm` $`\color{red}{\vee}`$ `run` $`\color{red}{\vee}`$ `dev`
+보는 법: `[ ]` 안은 읽는 법, 붉은 $`\color{red}{\vee}`$ = 띄어쓰기 한 칸, 예) `npm run dev` → `npm` $`\color{red}{\vee}`$ `run` $`\color{red}{\vee}`$ `dev`
 
 ### 5-1. React 기본
 
 | 용어<br>[읽는 법] | 뜻 |
 | --- | --- |
-| `React`<br>`[리액트]` | 화면을 **부품(컴포넌트)**으로 나눠 만드는<br>라이브러리. 상태가 바뀌면 알아서 다시 그린다 |
+| `React`<br>`[리액트]` | 화면을 부품(컴포넌트)으로 나눠 만드는<br>라이브러리. 상태가 바뀌면 알아서 다시 그린다 |
 | `SPA`<br>`[에스피에이]` | Single Page Application. HTML은 한 장,<br>주소가 바뀌면 JS가 내용만 갈아 끼운다 |
 | `컴포넌트`<br>`[컴포넌트]` | 화면 조각을 돌려주는 함수.<br>이름은 대문자로 시작 (`Button`) |
 | `JSX`<br>`[제이에스엑스]` | JS 안에 HTML처럼 쓰는 문법.<br>`class` 대신 `className` |
@@ -171,7 +171,7 @@ AI-SW1-2/
 | `렌더링`<br>`[렌더링]` | 상태를 보고 화면을 그리는 일 |
 | `훅 (hook)`<br>`[훅]` | `use`로 시작하는 React 기능 함수.<br>컴포넌트 맨 위에서만 부른다 |
 | `useState`<br>`[유즈 스테이트]` | 상태 하나 만들기.<br>`const [값, 바꾸는함수] = useState(처음값)` |
-| `useEffect`<br>`[유즈 이펙트]` | 그린 **뒤에** 할 일 (데이터 요청, 타이머) |
+| `useEffect`<br>`[유즈 이펙트]` | 그린 뒤에 할 일 (데이터 요청, 타이머) |
 | `의존성 배열`<br>`[의존성 배열]` | useEffect 두 번째 칸 `[id]`.<br>이 값이 바뀔 때만 다시 실행 |
 | `커스텀 훅`<br>`[커스텀 훅]` | 내가 만든 훅. 여러 훅을 묶어 재사용<br>(`useTils`, `useForm`) |
 | `controlled input`<br>`[컨트롤드 인풋]` | 입력칸 값을 state로 관리<br>(`value` + `onChange`) |
@@ -202,14 +202,14 @@ AI-SW1-2/
 | 용어<br>[읽는 법] | 뜻 |
 | --- | --- |
 | `Supabase`<br>`[수파베이스]` | DB, 로그인, API를 한 번에 주는 서비스.<br>서버를 직접 만들지 않아도 된다 |
-| `PostgreSQL`<br>`[포스트그레스큐엘]` | Supabase 안의 DB. 엑셀 같은 **표**에 저장 |
+| `PostgreSQL`<br>`[포스트그레스큐엘]` | Supabase 안의 DB. 엑셀 같은 표에 저장 |
 | `테이블 (표)`<br>`[테이블]` | 줄(row) = TIL 하나, 칸(column) = 제목, 날짜 … |
 | `CRUD`<br>`[크루드]` | Create 등록, Read 조회,<br>Update 수정, Delete 삭제 |
 | `SQL`<br>`[에스큐엘]` | DB에 내리는 명령 글자.<br>`create table`, `select` |
 | `RLS`<br>`[알엘에스]` | Row Level Security. 줄마다 누가<br>읽고 쓸 수 있는지 정하는 DB 규칙 |
 | `auth.uid()`<br>`[오스 유아이디]` | 지금 로그인한 사람의 번호 (DB 안에서) |
 | `anon key`<br>`[어논 키]` | 브라우저용 공개 키. 공개돼도 RLS가 막는다<br>(새 이름: publishable key) |
-| `service_role key`<br>`[서비스 롤 키]` | RLS를 무시하는 관리자 키.<br>**절대 프론트엔드에 넣지 않는다** |
+| `service_role key`<br>`[서비스 롤 키]` | RLS를 무시하는 관리자 키.<br>절대 프론트엔드에 넣지 않는다 |
 | `세션 / 토큰`<br>`[세션 / 토큰]` | 로그인했다는 증표. 브라우저에 저장되어<br>새로고침해도 로그인 유지 |
 | `REST API`<br>`[레스트 에이피아이]` | 주소 + GET/POST/PATCH/DELETE로<br>데이터를 주고받는 약속 |
 
@@ -235,7 +235,7 @@ AI-SW1-2/
 | 명령<br>[읽는 법] | 뜻 |
 | --- | --- |
 | `nvm` $`\color{red}{\vee}`$ `install` $`\color{red}{\vee}`$ `22`<br>`[엔브이엠 인스톨 이십이]` | Node.js 22 (LTS) 설치 |
-| `npm` $`\color{red}{\vee}`$ `ci`<br>`[엔피엠 씨아이]` | lock 파일 그대로 **정확히** 설치<br>(clone 받은 뒤) |
+| `npm` $`\color{red}{\vee}`$ `ci`<br>`[엔피엠 씨아이]` | lock 파일 그대로 정확히 설치<br>(clone 받은 뒤) |
 | `npm` $`\color{red}{\vee}`$ `install`<br>`[엔피엠 인스톨]` | 라이브러리 설치 (lock 파일 갱신 가능) |
 | `npm` $`\color{red}{\vee}`$ `run` $`\color{red}{\vee}`$ `dev`<br>`[엔피엠 런 데브]` | 개발 서버 http://localhost:5173 |
 | `npm` $`\color{red}{\vee}`$ `run` $`\color{red}{\vee}`$ `build`<br>`[엔피엠 런 빌드]` | 배포용 파일을 `dist/`에 만들기 |
@@ -257,7 +257,7 @@ AI-SW1-2/
 | `navigate(주소)`<br>`navigate(주소,` $`\color{red}{\vee}`$ `{` $`\color{red}{\vee}`$ `replace:` $`\color{red}{\vee}`$ `true` $`\color{red}{\vee}`$ `})` | 방문 기록에 쌓음 (뒤로 가기 가능)<br>지금 기록을 바꿈 (삭제 뒤, 로그인 뒤) |
 | `.env`<br>`.env.example` | 진짜 값, Git 제외<br>이름만 있는 견본, Git에 올림 |
 | `anon` $`\color{red}{\vee}`$ `key`<br>`service_role` $`\color{red}{\vee}`$ `key` | 브라우저용, RLS를 따름<br>관리자용, RLS 무시 (서버에만) |
-| `useMemo`<br>`useCallback`<br>`React.memo` | 계산 **값**을 기억<br>**함수**를 기억<br>**컴포넌트** 다시 그리기를 건너뜀 |
+| `useMemo`<br>`useCallback`<br>`React.memo` | 계산 값을 기억<br>함수를 기억<br>컴포넌트 다시 그리기를 건너뜀 |
 | `401`<br>`404`<br>`500` | 로그인(권한) 문제<br>없는 주소, 없는 데이터<br>서버 쪽 오류 |
 | `GitHub` $`\color{red}{\vee}`$ `Pages`<br>`Vercel` | 파일 그대로 올림 (AI-SW1-1)<br>빌드 후 올림 + 환경 변수 + rewrites |
 | `controlled`<br>`uncontrolled` | 값이 state에 (React가 주인)<br>값이 DOM에 (ref로 꺼냄) |
@@ -278,7 +278,7 @@ AI-SW1-2/
 | 배포 | Vercel (Hobby, 무료) |
 | 편집기 | VS Code (WSL 연결) |
 
-모든 라이브러리는 `^` 없이 **정확한 버전**으로 고정했습니다 (`package.json` + `package-lock.json`).
+모든 라이브러리는 `^` 없이 정확한 버전으로 고정했습니다 (`package.json` + `package-lock.json`).
 
 ## 7. 사용 자료·이미지 및 출처
 
@@ -291,11 +291,11 @@ AI-SW1-2/
 
 ## 8. 검증 방법 및 핵심 개념 요약
 
-**검증 원칙**
+#### 검증 원칙
 
 1. 요구사항 하나 = 스크립트 하나(`scripts/NN_*.sh`). 명령과 출력이 `docs/logs/NN_*.md`에 자동 기록된다.
-2. **가짜 Supabase**(`tests/e2e.py`의 `FakeSupabase`)로 로딩·에러·빈 상태, 500·끊김·권한 오류를 원할 때 만든다. 진짜와 같은 규칙(RLS: 내 글만)을 흉내 낸다.
-3. **진짜 Supabase**(`tests/supabase_check.py`)와 **진짜 배포 주소**(`08_deploy.sh`)로 원격 CRUD를 따로 확인한다.
+2. 가짜 Supabase(`tests/e2e.py`의 `FakeSupabase`)로 로딩·에러·빈 상태, 500·끊김·권한 오류를 원할 때 만든다. 진짜와 같은 규칙(RLS: 내 글만)을 흉내 낸다.
+3. 진짜 Supabase(`tests/supabase_check.py`)와 진짜 배포 주소(`08_deploy.sh`)로 원격 CRUD를 따로 확인한다.
 4. `?debug=1`을 붙이면 Console에 `[state] 이름 = 값` 로그가 남아 "이벤트 → 상태"를 눈으로 본다.
 
 | 핵심 질문 | 확인 결과 | 증거 |
@@ -343,7 +343,7 @@ flowchart TB
 
 ## 11. 구조도
 
-**컴포넌트 나무** (바깥 → 안쪽). Provider가 감싼 안쪽은 어디서나 `useAuth()`, `useToast()`로 같은 값을 꺼낸다.
+컴포넌트 나무 (바깥 → 안쪽). Provider가 감싼 안쪽은 어디서나 `useAuth()`, `useToast()`로 같은 값을 꺼낸다.
 
 ```mermaid
 %%{init: {'flowchart': {'htmlLabels': false, 'padding': 24}}}%%
@@ -357,7 +357,7 @@ flowchart TB
     PR --> P2["보호 화면<br/>등록, 수정, 내 정보"]
 ```
 
-**데이터 흐름** (한 방향): 이벤트 → 상태 → 렌더링. 데이터는 훅을 거쳐서만 들어온다.
+데이터 흐름 (한 방향): 이벤트 → 상태 → 렌더링. 데이터는 훅을 거쳐서만 들어온다.
 
 ```mermaid
 %%{init: {'flowchart': {'htmlLabels': false, 'padding': 24}}}%%
@@ -373,7 +373,7 @@ flowchart TB
     G1 --> G2
 ```
 
-**설계 노트**
+#### 설계 노트
 
 | 결정 | 이유 |
 | --- | --- |
@@ -530,7 +530,7 @@ bash scripts/setup_test.sh   # 처음 한 번: 테스트 도구
 bash scripts/run_all.sh      # 00~12 → "완료!"
 ```
 
-**개인 PC 의존성 주의**: Node 20.19 이상(Vite 7 조건), `.env`(사람마다 다른 Supabase 프로젝트), WSL은 `~/codyssey`(Ubuntu 폴더)에 clone.
+개인 PC 의존성 주의: Node 20.19 이상(Vite 7 조건), `.env`(사람마다 다른 Supabase 프로젝트), WSL은 `~/codyssey`(Ubuntu 폴더)에 clone.
 
 ## 15. 환경 변수 및 설정
 
@@ -548,9 +548,9 @@ bash scripts/run_all.sh      # 00~12 → "완료!"
 | 검색 대기 | 300 ms (`SEARCH_DELAY`) |
 | 제목 / 내용 길이 | 100자 / 5,000자 (`LIMITS`, DB `check`도 같음) |
 | 분류 | 올인원교육, 창업특강, 독서, React,<br>JavaScript, Git, Python, Docker, AI, 기타<br>(`CATEGORIES`) |
-| Supabase 로그인 | Email 로그인, **Confirm email 끔**<br>(평가자가 바로 가입해서 써 보도록) |
+| Supabase 로그인 | Email 로그인, Confirm email 끔<br>(평가자가 바로 가입해서 써 보도록) |
 
-**환경 변수가 빠지면**: 앱이 흰 화면 대신 "환경 변수 설정이 빠졌습니다 + 없는 이름"을 보여 준다 (`ConfigErrorPage`).
+환경 변수가 빠지면: 앱이 흰 화면 대신 "환경 변수 설정이 빠졌습니다 + 없는 이름"을 보여 준다 (`ConfigErrorPage`).
 
 ## 16. 실습 중 발생한 오류와 해결
 
@@ -561,7 +561,7 @@ bash scripts/run_all.sh      # 00~12 → "완료!"
 | 문제 | 제목에 공백만 넣고 바로 "저장"을 눌렀는데<br>에러가 제목 1개만 나오고 제출 검사가 안 됐다 ❌ |
 | 원인 가설 | 버튼을 누르는 순간(mousedown) 제목 칸이<br>포커스를 잃어(blur) 에러 문구가 생기고,<br>그만큼 버튼이 아래로 밀려 click이 빈 곳에 떨어졌다 |
 | 확인 | 에러 한 줄 높이만큼 버튼 위치가 바뀌는 것을 확인 |
-| 해결 | 입력칸 아래 줄(`.field-foot`)을 **항상 같은 높이로**<br>잡아 두었다 → 에러가 생겨도 레이아웃이 안 움직임 ✅ |
+| 해결 | 입력칸 아래 줄(`.field-foot`)을 항상 같은 높이로<br>잡아 두었다 → 에러가 생겨도 레이아웃이 안 움직임 ✅ |
 
 ### 16-2. 인터넷이 끊겼는데 에러 화면이 7초 뒤에야 나옴
 
@@ -570,14 +570,14 @@ bash scripts/run_all.sh      # 00~12 → "완료!"
 | 문제 | 연결 끊김 테스트에서 5초 안에<br>"인터넷 연결" 문구가 안 나왔다 ❌ |
 | 원인 가설 | supabase-js가 조회(GET) 실패를<br>스스로 다시 시도하는 것 같다 |
 | 확인 | 요청이 4번(처음 + 재시도 3번) 갔고,<br>라이브러리 코드에 `DEFAULT_MAX_RETRIES = 3`,<br>대기 1초 → 2초 → 4초 |
-| 해결 | 고장이 아니라 **잠깐 끊김에 강한 기능**이라 유지.<br>테스트 기다림을 20초로, 로그에 "요청 4번, 약 7초"를<br>기록. 저장(POST)은 재시도 없이 바로 에러 ✅ |
+| 해결 | 고장이 아니라 잠깐 끊김에 강한 기능이라 유지.<br>테스트 기다림을 20초로, 로그에 "요청 4번, 약 7초"를<br>기록. 저장(POST)은 재시도 없이 바로 에러 ✅ |
 
 ### 16-3. 삭제 후 뒤로 가기를 누르면 수정 화면이 나옴
 
 | 단계 | 내용 |
 | --- | --- |
 | 문제 | 등록 → 수정 → 삭제 후 뒤로 가기 →<br>지운 글의 `/edit` 화면 ❌ |
-| 원인 가설 | 수정 저장 뒤 `navigate('/tils/6')`가 방문 기록에<br>상세를 **쌓아서**, 뒤로 가면 수정 화면이 나온다 |
+| 원인 가설 | 수정 저장 뒤 `navigate('/tils/6')`가 방문 기록에<br>상세를 쌓아서, 뒤로 가면 수정 화면이 나온다 |
 | 확인 | 기록 순서: 상세 → 수정 → 상세 → 목록(삭제) |
 | 해결 | 수정 저장, 삭제 뒤 이동은 `{ replace: true }`로<br>지금 기록을 바꿈 → 지운 글은 "찾는 TIL이 없습니다" ✅ |
 
@@ -604,7 +604,7 @@ bash scripts/run_all.sh      # 00~12 → "완료!"
 
 ## 18. 기능요구사항 대비 결과
 
-**자체 체크리스트**입니다. 시연 끝에 이 표를 같이 봅니다.
+자체 체크리스트입니다. 시연 끝에 이 표를 같이 봅니다.
 
 | 요구사항 | 구현 위치 | 결과 |
 | --- | --- | --- |
@@ -635,7 +635,7 @@ bash scripts/run_all.sh      # 00~12 → "완료!"
 
 ## 19. 결론 및 한계점
 
-**결론**: 화면을 "페이지(조립) / 부품(모양) / 훅(데이터 흐름) / lib(요청)"으로 나누니, 같은 로딩·에러·빈 상태를 5개 화면이 한 컴포넌트로 공유하고, 분류를 바꾸면 useEffect가 알아서 다시 요청하는 흐름이 코드에서 그대로 보였다. AI-SW1-1에서 손으로 만든 `store.setState → render`를 React가 `useState`와 다시 그리기로 대신 해 준다는 것을 확인한 것이 가장 큰 배움이다.
+결론: 화면을 "페이지(조립) / 부품(모양) / 훅(데이터 흐름) / lib(요청)"으로 나누니, 같은 로딩·에러·빈 상태를 5개 화면이 한 컴포넌트로 공유하고, 분류를 바꾸면 useEffect가 알아서 다시 요청하는 흐름이 코드에서 그대로 보였다. AI-SW1-1에서 손으로 만든 `store.setState → render`를 React가 `useState`와 다시 그리기로 대신 해 준다는 것을 확인한 것이 가장 큰 배움이다.
 
 ### 19-1. 설계 결정과 다른 선택지
 
@@ -653,7 +653,7 @@ bash scripts/run_all.sh      # 00~12 → "완료!"
 
 ### 19-2. 대량 데이터 성능 분석 (1,000 / 10,000 / 100,000건)
 
-TIL이 아주 많아지면 어디가 느려지는지 **실제로 측정**했습니다 (가짜 Supabase에 1천·1만·10만 개를 넣음). 🤖 [10_scale.md](docs/logs/10_scale.md)
+TIL이 아주 많아지면 어디가 느려지는지 실제로 측정했습니다 (가짜 Supabase에 1천·1만·10만 개를 넣음). 🤖 [10_scale.md](docs/logs/10_scale.md)
 
 | 건수 | A안 (지금)<br>첫 화면 12개 | A안<br>더 보기 +12 | B안: 나누지 않고<br>전부 그리기 |
 | --- | --- | --- | --- |
@@ -661,13 +661,13 @@ TIL이 아주 많아지면 어디가 느려지는지 **실제로 측정**했습�
 | 10,000 | ⏳ ms | ⏳ ms | ⏳ ms |
 | 100,000 | ⏳ ms | ⏳ ms | ⏳ ms |
 
-**분석**
+#### 분석
 
-- A안은 서버가 `range(0, 11)`로 **12개만 잘라 보내고** 화면도 12장만 그려서, 건수가 100배 늘어도 시간이 거의 같다.
-- B안은 받는 양(JSON)과 그리는 카드 수가 **건수에 비례**해 느려진다. 10만 건이면 몇 초가 걸린다.
+- A안은 서버가 `range(0, 11)`로 12개만 잘라 보내고 화면도 12장만 그려서, 건수가 100배 늘어도 시간이 거의 같다.
+- B안은 받는 양(JSON)과 그리는 카드 수가 건수에 비례해 느려진다. 10만 건이면 몇 초가 걸린다.
 - 진짜 Supabase도 기본 설정이 한 번에 최대 1,000줄이라, 나누지 않으면 1,001번째부터는 아예 안 보인다.
 
-**한계와 대처**
+#### 한계와 대처
 
 | 한계 | 대처 |
 | --- | --- |
@@ -680,7 +680,7 @@ TIL이 아주 많아지면 어디가 느려지는지 **실제로 측정**했습�
 
 | 질문 | 답 |
 | --- | --- |
-| 언제 저장하나? | "저장"을 누르고 검사를 통과한 **순간** Supabase에.<br>내 PC(브라우저)에는 로그인 세션만 저장 |
+| 언제 저장하나? | "저장"을 누르고 검사를 통과한 순간 Supabase에.<br>내 PC(브라우저)에는 로그인 세션만 저장 |
 | 저장 중 새로고침하면? | 요청이 도착했으면 저장, 아니면 저장 안 됨.<br>버튼 잠금으로 두 번 저장은 막는다 |
 | 응답이 안 오면? | 조회는 supabase-js가 3번 다시 시도(약 7초)<br>후 에러 화면 + 다시 시도 버튼 |
 | 로그인이 풀리면? | 저장 시 "권한이 없습니다" 이유를 보여 주고,<br>보호 화면은 `/login`으로 |
@@ -698,7 +698,7 @@ TIL이 아주 많아지면 어디가 느려지는지 **실제로 측정**했습�
 | Firebase로 바꾸기 | `lib/supabase.js`, `lib/tilApi.js`,<br>`context/AuthContext.jsx` (화면은 그대로) |
 | 색, 간격 | `src/styles/global.css` `:root` |
 
-**파일별 책임 예시**: `tilApi.js`는 데이터를 가져오기만 하고 화면을 모른다 / `useTils`는 언제 가져올지(의존성)와 상태만 / `TilListPage`는 조립만 / `StatusView`는 상태를 보고 무엇을 그릴지만 정한다.
+파일별 책임 예시: `tilApi.js`는 데이터를 가져오기만 하고 화면을 모른다 / `useTils`는 언제 가져올지(의존성)와 상태만 / `TilListPage`는 조립만 / `StatusView`는 상태를 보고 무엇을 그릴지만 정한다.
 
 ### 19-5. 이 과제가 실제 분야와 이어지는 곳
 
@@ -722,16 +722,16 @@ TIL이 아주 많아지면 어디가 느려지는지 **실제로 측정**했습�
 | 페이지 이동 | 한 페이지, 앵커 스크롤 | React Router 7개 주소 |
 | 배포 | GitHub Pages<br>(파일 그대로) | Vercel (빌드 +<br>환경 변수 + rewrites) |
 
-**한계**: 내용은 글자만(마크다운, 이미지 없음), 검색은 제목만, 이메일 인증을 꺼 두어 아무 이메일로나 가입할 수 있다(평가용 편의, 실제 서비스면 켠다).
+한계: 내용은 글자만(마크다운, 이미지 없음), 검색은 제목만, 이메일 인증을 꺼 두어 아무 이메일로나 가입할 수 있다(평가용 편의, 실제 서비스면 켠다).
 
 ## 20. 보안 유의사항
 
-- **키 관리**: Supabase 주소와 키는 `.env`(Git 제외)와 Vercel Environment Variables에만 둔다. `tests/static_check.py security`가 올라간 파일에 키 모양(`eyJ…`, `sb_publishable_…`, `service_role`)이 없는지 검사한다.
-- **anon(publishable) 키는 공개된다**: 빌드 파일에 들어가 누구나 볼 수 있다. 그래서 보안은 **RLS 규칙**이 맡는다: 읽기는 누구나, 쓰기·수정·삭제는 로그인한 사람이 `auth.uid() = user_id`인 내 글만. `service_role` 키는 쓰지 않는다.
-- **XSS**: React는 `{til.content}`를 글자로만 넣는다(`dangerouslySetInnerHTML` 안 씀).
-- **로그 마스킹**: `scripts/lib.sh`가 사용자 이름, 컴퓨터 이름, 홈 경로, Supabase 프로젝트 이름, 키를 가린다. 테스트 계정 비밀번호는 명령줄에 쓰지 않고 `.env`에서 직접 읽는다.
-- **`.gitignore`**: `node_modules/`, `dist/`, `.env`, `.env.local`, `.venv/` 제외.
-- **개인정보**: 실명 대신 닉네임(Haha). 화면 캡처의 이메일은 가린다.
+- 키 관리: Supabase 주소와 키는 `.env`(Git 제외)와 Vercel Environment Variables에만 둔다. `tests/static_check.py security`가 올라간 파일에 키 모양(`eyJ…`, `sb_publishable_…`, `service_role`)이 없는지 검사한다.
+- anon(publishable) 키는 공개된다: 빌드 파일에 들어가 누구나 볼 수 있다. 그래서 보안은 RLS 규칙이 맡는다: 읽기는 누구나, 쓰기·수정·삭제는 로그인한 사람이 `auth.uid() = user_id`인 내 글만. `service_role` 키는 쓰지 않는다.
+- XSS: React는 `{til.content}`를 글자로만 넣는다(`dangerouslySetInnerHTML` 안 씀).
+- 로그 마스킹: `scripts/lib.sh`가 사용자 이름, 컴퓨터 이름, 홈 경로, Supabase 프로젝트 이름, 키를 가린다. 테스트 계정 비밀번호는 명령줄에 쓰지 않고 `.env`에서 직접 읽는다.
+- `.gitignore`: `node_modules/`, `dist/`, `.env`, `.env.local`, `.venv/` 제외.
+- 개인정보: 실명 대신 닉네임(Haha). 화면 캡처의 이메일은 가린다.
 
 ## 21. 출처 및 라이선스 유의사항
 

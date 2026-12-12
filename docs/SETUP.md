@@ -1,6 +1,6 @@
 # 환경 세팅 (Windows + WSL2 Ubuntu 기준)
 
-AI-SW1-2를 내 PC에서 실행하고, Supabase와 Vercel을 연결하는 순서입니다. **한 단계씩** 하고, 📸 표시에서 캡처합니다.
+AI-SW1-2를 내 PC에서 실행하고, Supabase와 Vercel을 연결하는 순서입니다. 한 단계씩 하고, 📸 표시에서 캡처합니다.
 
 | 단계 | 할 일 | 어디서 |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ VS Code 왼쪽 아래가 `WSL: Ubuntu`, 터미널 끝이 `$`인지 확인합니�
 
 ## 2. Node.js 22 설치 (nvm)
 
-React 앱을 만들고 빌드하려면 Node.js가 필요합니다. Vite 7은 **Node 20.19 이상**이어야 합니다.
+React 앱을 만들고 빌드하려면 Node.js가 필요합니다. Vite 7은 Node 20.19 이상이어야 합니다.
 
 1. nvm 설치 (한 줄):
 
@@ -32,7 +32,7 @@ React 앱을 만들고 빌드하려면 Node.js가 필요합니다. Vite 7은 **N
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 ```
 
-2. **터미널을 닫고 새로 연다** (VS Code 터미널 휴지통 아이콘 → `Ctrl + Shift + ₩`)
+2. 터미널을 닫고 새로 연다 (VS Code 터미널 휴지통 아이콘 → `Ctrl + Shift + ₩`)
 3. Node 22 설치:
 
 ```bash
@@ -52,36 +52,36 @@ npm -v
 
 ### 3-1. 프로젝트
 
-https://supabase.com/dashboard → **Continue with GitHub** → **New project**
+https://supabase.com/dashboard → Continue with GitHub → New project
 
 | 칸 | 값 |
 | --- | --- |
 | Name | `ai-sw1-2` |
-| Database Password | **Generate a password** |
+| Database Password | Generate a password |
 | Region | Northeast Asia (Seoul) |
 
 ### 3-2. 표 만들기 (SQL)
 
-왼쪽 **SQL Editor** → **New query** → [supabase/schema.sql](../supabase/schema.sql) 내용을 전부 붙여 넣기 → **Run** → `Success. No rows returned` 📸 `supabase-sql.png`
+왼쪽 SQL Editor → New query → [supabase/schema.sql](../supabase/schema.sql) 내용을 전부 붙여 넣기 → Run → `Success. No rows returned` 📸 `supabase-sql.png`
 
-왼쪽 **Table Editor** → `tils` 표에 예시 6줄 📸 `supabase-table.png`
+왼쪽 Table Editor → `tils` 표에 예시 6줄 📸 `supabase-table.png`
 
 ### 3-3. 로그인 설정 (이메일 인증 끄기)
 
 평가자가 가입하자마자 써 볼 수 있게 메일 인증을 끕니다.
 
-**Authentication** → **Sign In / Providers** (또는 Providers → Email) → **Confirm email** 끄기 → **Save** 📸 `supabase-auth.png`
+Authentication → Sign In / Providers (또는 Providers → Email) → Confirm email 끄기 → Save 📸 `supabase-auth.png`
 
 ### 3-4. 주소와 키 확인
 
-**Project Settings** → **API Keys** (또는 상단 **Connect** 버튼)
+Project Settings → API Keys (또는 상단 Connect 버튼)
 
 | 필요한 값 | 이름 |
 | --- | --- |
 | Project URL | `https://○○○.supabase.co` |
 | 공개 키 | `anon` `public` 또는 `sb_publishable_…` |
 
-`service_role` / `sb_secret_…` 키는 **쓰지 않습니다** (관리자 키).
+`service_role` / `sb_secret_…` 키는 쓰지 않습니다 (관리자 키).
 
 ## 4. `.env` 만들기
 
@@ -118,7 +118,7 @@ npm run dev
 
 브라우저 주소창에 `http://localhost:5173` → 목록에 예시 TIL이 보이면 성공 📸 `npm-run-dev.png` (터미널 + 브라우저)
 
-**테스트 계정 만들기**: 오른쪽 위 **로그인** → **회원가입** 탭 → 이메일, 비밀번호(6자 이상) → 가입하기. 이 계정을 `.env`에 적어 두면 스크립트가 배포 주소에서 등록/수정/삭제까지 확인합니다:
+테스트 계정 만들기: 오른쪽 위 로그인 → 회원가입 탭 → 이메일, 비밀번호(6자 이상) → 가입하기. 이 계정을 `.env`에 적어 두면 스크립트가 배포 주소에서 등록/수정/삭제까지 확인합니다:
 
 ```text
 E2E_EMAIL=가입한_이메일
@@ -129,20 +129,20 @@ E2E_PASSWORD=가입한_비밀번호
 
 ## 6. Vercel 배포 (브라우저)
 
-1. https://vercel.com/signup → **Continue with GitHub**
-2. **Add New…** → **Project** → `AI-SW1-2` **Import**
-3. Framework Preset이 **Vite**인지 확인
-4. **Environment Variables** 펼치기 → 두 줄 추가 📸 `vercel-env.png` (값은 가리고)
+1. https://vercel.com/signup → Continue with GitHub
+2. Add New… → Project → `AI-SW1-2` Import
+3. Framework Preset이 Vite인지 확인
+4. Environment Variables 펼치기 → 두 줄 추가 📸 `vercel-env.png` (값은 가리고)
 
 | Key | Value |
 | --- | --- |
 | `VITE_SUPABASE_URL` | `.env`와 같은 값 |
 | `VITE_SUPABASE_ANON_KEY` | `.env`와 같은 값 |
 
-5. **Deploy** → 1분 뒤 축하 화면 → 주소(`https://○○○.vercel.app`) 복사 📸 `deploy.png`
+5. Deploy → 1분 뒤 축하 화면 → 주소(`https://○○○.vercel.app`) 복사 📸 `deploy.png`
 6. `.env`에 한 줄 추가: `DEPLOY_URL=https://○○○.vercel.app`
 
-환경 변수를 나중에 바꾸면 **Deployments → … → Redeploy**를 해야 반영됩니다 (빌드할 때 값이 들어가기 때문).
+환경 변수를 나중에 바꾸면 Deployments → … → Redeploy를 해야 반영됩니다 (빌드할 때 값이 들어가기 때문).
 
 ## 7. 테스트 도구와 실습 스크립트
 
