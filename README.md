@@ -267,14 +267,14 @@ AI-SW1-2/
 
 | 도구 | 버전 (내 PC, [00_env.md](docs/logs/00_env.md)) |
 | --- | --- |
-| 운영체제 | ⏳ 내 PC 실행 후 채움 (WSL2 Ubuntu) |
-| Node.js / npm | ⏳ / ⏳ (nvm으로 22 LTS) |
+| 운영체제 | Windows + WSL2 Ubuntu 26.04.1 LTS<br>(커널 6.18.58.1-microsoft-standard-WSL2) |
+| Node.js / npm | v22.24.0 / 10.9.9 (nvm으로 22 LTS) |
 | React, React DOM | 19.3.1 (미션: 18 이상) |
 | React Router | 7.18.7 (`react-router-dom`) |
 | Supabase JS | 2.120.0 (`@supabase/supabase-js`) |
 | Vite | 7.3.8 (+ `@vitejs/plugin-react` 5.2.0) |
-| Git | ⏳ |
-| Python, playwright | ⏳, 1.65.3 (테스트 전용) |
+| Git | 2.53.0 |
+| Python, playwright | 3.14.4, 1.65.3 (테스트 전용),<br>Chromium 159 |
 | 백엔드 | Supabase (PostgreSQL, Auth),<br>리전 Northeast Asia (Seoul) |
 | 배포 | Vercel (Hobby, 무료) |
 | 편집기 | VS Code (WSL 연결) |
@@ -453,7 +453,19 @@ flowchart TB
 🤖 [05_crud.md](docs/logs/05_crud.md) — ① 진짜 Supabase에 직접: 조회, 로그인 없이 쓰기 거부(RLS), 로그인 후 등록 → 조회 → 수정 → 삭제 ② 브라우저 흐름.
 
 ```text
-⏳ 내 PC 실행 후 진짜 Supabase 결과를 채움
+[1] 목록 조회 (로그인 없이) GET /rest/v1/tils
+HTTP 206, 전체 6개 중 앞 5개:          ← 일부만 달라고 해서 206(정상)
+✅ 원격 DB에서 목록을 받아 옴 (HTTP 200/206, 1개 이상)
+[3] 보안 규칙(RLS): 로그인 없이 쓰기
+HTTP 401: {"code": "42501", … "message": "permission denied for table tils"}
+✅ 로그인 없이 등록 → 거부 (401, code 42501)
+✅ 로그인 없이 삭제 → 막힘 (GRANT가 없어 401, 또는 RLS로 0줄)
+[5] 등록 → 조회 → 수정 → 삭제 (로그인한 사람의 토큰으로)
+✅ 등록(POST) → 201, user_id = 나 (DB가 auth.uid()로 채움)
+✅ 수정(PATCH) → 제목 바뀜
+✅ 남의 글(예시 데이터) 수정 → 0줄 (RLS: 내 글만)
+✅ 삭제(DELETE) → 1줄 지워짐
+[결과] 13/13 통과
 ✅ 등록(Create): 저장 → 상세로 이동
 ✅ 수정(Update): 저장 → 상세에 새 제목, 알림
 ✅ 삭제(Delete): 목록으로 이동, 목록에서 사라짐
@@ -652,7 +664,7 @@ bash scripts/run_all.sh      # 00~12 → "완료!"
 | 4. 폼 입력 상태<br>(controlled) | `useForm` | ✅ [04](docs/logs/04_state.md) |
 | 4. 목록/상세, 로딩/에러 상태 | `useTils`, `useTil` | ✅ [04](docs/logs/04_state.md) |
 | 4. 커스텀 훅 1개 이상 | 5개 | ✅ [04](docs/logs/04_state.md) |
-| 5. Supabase 원격 CRUD | `tilApi.js` | ⏳ [05](docs/logs/05_crud.md) |
+| 5. Supabase 원격 CRUD | `tilApi.js` | ✅ [05](docs/logs/05_crud.md) |
 | 5. 목록, 상세(파라미터),<br>등록/수정 후 이동, 삭제 후 이동 | 페이지 5개 | ✅ [05](docs/logs/05_crud.md) |
 | 6. 필수값 검사 | `validate.js` | ✅ [06](docs/logs/06_form.md) |
 | 6. 에러 문구 입력칸 근처,<br>제출 중 표시 | `Field`, `Button loading` | ✅ [06](docs/logs/06_form.md) |
@@ -687,14 +699,14 @@ TIL이 아주 많아지면 어디가 느려지는지 실제로 측정했습니�
 
 | 건수 | A안 (지금)<br>첫 화면 12개 | A안<br>더 보기 +12 | B안: 나누지 않고<br>전부 그리기 |
 | --- | --- | --- | --- |
-| 1,000 | ⏳ ms | ⏳ ms | ⏳ ms |
-| 10,000 | ⏳ ms | ⏳ ms | ⏳ ms |
-| 100,000 | ⏳ ms | ⏳ ms | ⏳ ms |
+| 1,000 | 143 ms | 79 ms | 178 ms |
+| 10,000 | 136 ms | 82 ms | 619 ms |
+| 100,000 | 156 ms | 106 ms | 12,886 ms<br>(약 13초) |
 
 #### 분석
 
-- A안은 서버가 `range(0, 11)`로 12개만 잘라 보내고 화면도 12장만 그려서, 건수가 100배 늘어도 시간이 거의 같다.
-- B안은 받는 양(JSON)과 그리는 카드 수가 건수에 비례해 느려진다. 10만 건이면 몇 초가 걸린다.
+- A안은 서버가 `range(0, 11)`로 12개만 잘라 보내고 화면도 12장만 그려서, 건수가 100배 늘어도 첫 화면 143 → 156 ms로 거의 같다.
+- B안은 받는 양(JSON)과 그리는 카드 수가 건수에 비례해 느려진다. 1천 → 10만(100배)에서 178 ms → 12.9초(약 72배).
 - 진짜 Supabase도 기본 설정이 한 번에 최대 1,000줄이라, 나누지 않으면 1,001번째부터는 아예 안 보인다.
 
 #### 한계와 대처

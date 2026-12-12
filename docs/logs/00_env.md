@@ -40,7 +40,7 @@ Python 3.14.4
 ```
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python -m playwright --version
+$ ~/codyssey/AI-SW1-2/.venv/bin/python -m playwright --version
 Version 1.65.3
 ```
 

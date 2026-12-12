@@ -37,7 +37,7 @@ src/components/til/TilCard.jsx:24:export default memo(TilCard);
 ## 브라우저: 보호 라우트, 로그인 실패/성공, 새로고침 유지, 회원가입, React.memo
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py auth
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py auth
 
 [보너스: 로그인(Supabase Auth 흐름), 전역 상태(Context), 보호 라우트]
 ✅ 로그인 안 하고 /profile → /login 으로 보냄

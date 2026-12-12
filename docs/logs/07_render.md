@@ -50,7 +50,7 @@ src/pages/TilNewPage.jsx:16:    showToast('저장했습니다.');
 ## 브라우저: ① 필터 → 목록 ② 입력 → 미리보기 ③ 저장 → 알림 ④ 로그아웃 → 메뉴
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py render
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py render
 
 [이벤트 → 상태 변경 → 렌더링 변화 (3군데 이상)]
 ✅ ① 필터 변경 → 목록 변경: 8장 → 1장

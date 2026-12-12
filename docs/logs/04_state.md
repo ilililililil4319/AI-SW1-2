@@ -53,7 +53,7 @@ $ npm run -s test:unit 2>&1 | grep -E '^# (tests|pass|fail)|^not ok'
 ## 브라우저: 상태 변화 로그 ([state] …)
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py state
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py state
 
 [상태 관리: 입력 상태(controlled), 목록/상세 상태, 로딩/에러 상태, 커스텀 훅]
 ✅ controlled input: 입력값 = 상태값 (화면에 그대로)
@@ -71,7 +71,7 @@ $ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py state
 ## 브라우저: 모든 화면에서 같은 로딩/에러/빈 상태
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py status
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py status
 
 [로딩/에러/빈 상태: 모든 핵심 화면에서 같은 컴포넌트(StatusView)]
 ✅ 홈 로딩: 스피너 + '불러오는 중…'

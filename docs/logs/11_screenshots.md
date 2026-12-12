@@ -4,7 +4,7 @@
 - 스크립트: `scripts/11_screenshots.sh`
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py screenshots
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py screenshots
 
 [화면 자동 캡처 → docs/screenshots/auto/]
 ✅ home.png

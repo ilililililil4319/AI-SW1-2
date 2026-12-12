@@ -55,7 +55,7 @@ EmptyState   2개 파일
 ## 브라우저: props에 따라 다르게 보이는지
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py components
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py components
 
 [컴포넌트: 같은 컴포넌트가 props에 따라 다르게 보임]
 ✅ Button: variant prop → primary(저장) / ghost(취소)  (['btn btn-primary', 'btn btn-ghost'])

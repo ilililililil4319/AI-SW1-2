@@ -63,7 +63,7 @@ ok 9 - todayString은 YYYY-MM-DD
 ## 브라우저: 빈 칸, 경계값, 제출 중, 500/끊김/권한 실패
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py form
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py form
 
 [폼 UX: 필수값 검사, 에러 위치, 제출 중 상태, 실패 표시]
 ✅ 처음에는 빨간 글씨 없음

@@ -6,7 +6,7 @@
 A안(지금): 서버가 12개씩 잘라 보내고 '더 보기'. B안(비교): 페이지 나누기 없이 전부 받아 그리기.
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py scale
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py scale
 
 [대량 데이터: 1,000 / 10,000 / 100,000건]
   A안 = 지금 방식 (12개씩 받아 그리기 + 더 보기),  B안 = 페이지 나누기 없이 전부 받아 그리기

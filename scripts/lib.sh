@@ -84,7 +84,7 @@ _exec() {
   [ "$code" -eq 141 ] && code=0   # | head 가 먼저 닫혀서 생기는 SIGPIPE는 성공으로 본다
   {
     echo '```text'
-    echo "\$ $shown"
+    echo "\$ $shown" | mask   # 명령 줄의 홈 경로(/home/사용자)도 가린다
     printf '%s\n' "$output" | mask
     echo '```'
     echo

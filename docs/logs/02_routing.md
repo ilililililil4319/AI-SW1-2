@@ -41,7 +41,7 @@ $ python3 tests/static_check.py routing
 ## 브라우저로 주소마다 열어 보기
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py routing
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py routing
 
 [라우팅: 주소 7개 + Not Found, 네비게이션 링크]
 ✅ / 홈: 제목과 최근 TIL 3개

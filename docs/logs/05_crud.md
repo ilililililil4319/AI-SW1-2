@@ -91,7 +91,7 @@ HTTP 401: {"code": "42501", "details": null, "hint": "Grant the required privile
 진짜 DB를 매번 바꾸지 않으려고 같은 규칙(RLS 포함)을 흉내 낸 가짜 Supabase를 쓴다. 진짜 배포 주소 흐름은 08_deploy.
 
 ```text
-$ /home/nt/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py crud
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py crud
 
 [CRUD: 로그인 → 등록 → 목록 → 상세 → 수정 → 삭제 (가짜 Supabase, RLS 규칙 포함)]
 ✅ 등록(Create): 저장 → 상세로 이동  (/tils/6)
