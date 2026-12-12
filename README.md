@@ -515,7 +515,17 @@ HTTP 401: {"code": "42501", … "message": "permission denied for table tils"}
 🤖 [08_deploy.md](docs/logs/08_deploy.md) — `.env`가 Git에서 빠졌는지, 진짜 값으로 빌드, 배포 주소에서 조회 → 등록 → 수정 → 삭제.
 
 ```text
-⏳ 배포 후 채움
+$ curl … https://ai-sw-1-2.vercel.app/tils/1
+HTTP 200  /tils/1 (새로고침 = rewrites)
+✅ 홈 열림 + 환경 변수 정상 (설정 오류 화면 아님)
+✅ 목록 조회: 진짜 DB에서 카드가 보임  (8장)
+✅ 상세 조회: /tils/:id  (/tils/14)
+✅ 상세 주소 새로고침 (vercel.json rewrites)
+✅ 로그인 (Supabase Auth)
+✅ 등록 → 상세
+✅ 수정 → 상세에 새 제목
+✅ 삭제 → 목록에서 사라짐
+[결과] 9/9 통과
 ```
 
 📸 Vercel 환경 변수 (값은 가려짐): ![Vercel 환경 변수](docs/screenshots/vercel-env.png)
@@ -670,8 +680,8 @@ bash scripts/run_all.sh      # 00~12 → "완료!"
 | 6. 에러 문구 입력칸 근처,<br>제출 중 표시 | `Field`, `Button loading` | ✅ [06](docs/logs/06_form.md) |
 | 6. 요청 실패를 화면에 | `form-banner`, `ErrorState` | ✅ [06](docs/logs/06_form.md) |
 | 7. 이벤트 → 상태 → 렌더링<br>3군데 이상 | 4군데 (12-7) | ✅ [07](docs/logs/07_render.md) |
-| 8. 배포 URL에서 조회,<br>등록/수정/삭제 | Vercel | ⏳ [08](docs/logs/08_deploy.md) |
-| 8. 환경 변수 누락 없음 | Vercel Environment<br>Variables | ⏳ [08](docs/logs/08_deploy.md) |
+| 8. 배포 URL에서 조회,<br>등록/수정/삭제 | Vercel | ✅ [08](docs/logs/08_deploy.md) |
+| 8. 환경 변수 누락 없음 | Vercel Environment<br>Variables | ✅ [08](docs/logs/08_deploy.md) |
 | 제약: `.env`는 Git 제외,<br>키를 코드에 안 씀 | `.gitignore`,<br>`import.meta.env` | ✅ [08](docs/logs/08_deploy.md) |
 | README: 실행 방법,<br>기술 스택 | 14장, 6장 | ✅ |
 
