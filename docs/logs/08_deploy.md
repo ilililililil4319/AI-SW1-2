@@ -1,6 +1,6 @@
 # 8. 배포 (Vercel)
 
-- 실행 시각: 2026-12-12 19:55:38 KST
+- 실행 시각: 2026-12-12 20:58:42 KST
 - 스크립트: `scripts/08_deploy.sh`
 
 
@@ -46,7 +46,7 @@ dist/assets/index-BIJ-gEuu.css      8.17 kB │ gzip:  2.46 kB
 dist/assets/index-D0TQFQdX.js      29.27 kB │ gzip: 10.03 kB
 dist/assets/supabase-DJTg3Uij.js  222.61 kB │ gzip: 58.83 kB
 dist/assets/react-Cj4Sg07o.js     267.85 kB │ gzip: 84.83 kB
-✓ built in 2.25s
+✓ built in 5.40s
 ```
 
 - ✅ 빌드 결과에 Supabase 주소가 들어감 (환경 변수 반영)
@@ -60,9 +60,47 @@ $ cat vercel.json
 }
 ```
 
-DEPLOY_URL 이 .env 에 없어서 배포 주소 확인은 건너뜀 (Vercel 배포 후 .env 에 DEPLOY_URL=주소 추가)
+
+## 배포 주소 응답 (https://ai-sw-1-2.vercel.app)
+
+```text
+$ curl -s -o /dev/null -w 'HTTP %{http_code}  /\n' 'https://ai-sw-1-2.vercel.app/'
+HTTP 200  /
+```
+
+```text
+$ curl -s -o /dev/null -w 'HTTP %{http_code}  /tils/1 (새로고침 = rewrites)\n' 'https://ai-sw-1-2.vercel.app/tils/1'
+HTTP 200  /tils/1 (새로고침 = rewrites)
+```
+
+```text
+$ curl -s -o /dev/null -w 'HTTP %{http_code}  /없는-주소 (앱이 Not Found를 그림)\n' 'https://ai-sw-1-2.vercel.app/no-such-page'
+HTTP 200  /없는-주소 (앱이 Not Found를 그림)
+```
+
+
+## 배포 주소 + 진짜 Supabase로 브라우저 확인
+
+테스트 계정(E2E_EMAIL, E2E_PASSWORD)은 e2e.py가 .env에서 직접 읽는다 (로그에 비밀번호가 남지 않게).
+
+```text
+$ ~/codyssey/AI-SW1-2/.venv/bin/python tests/e2e.py deploy --url https://ai-sw-1-2.vercel.app
+
+[배포 주소 확인 (진짜 Supabase): https://ai-sw-1-2.vercel.app]
+✅ 홈 열림 + 환경 변수 정상 (설정 오류 화면 아님)
+✅ 목록 조회: 진짜 DB에서 카드가 보임  (8장)
+✅ 상세 조회: /tils/:id  (/tils/14)
+✅ 상세 주소 새로고침 (vercel.json rewrites)
+✅ Not Found
+✅ 로그인 (Supabase Auth)
+✅ 등록 → 상세
+✅ 수정 → 상세에 새 제목
+✅ 삭제 → 목록에서 사라짐
+
+[결과] 9/9 통과
+```
 
 
 ## 결과
 
-- 확인 통과: 7개, 실패: 0개
+- 확인 통과: 16개, 실패: 0개
