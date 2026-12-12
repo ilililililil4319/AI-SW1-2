@@ -510,7 +510,7 @@ flowchart TB
 
 📸 배포 완료: ![배포](docs/screenshots/deploy.png)
 
-📸 배포 주소에서 로그인한 화면: ![배포 사이트](docs/screenshots/deploy-site.png)
+📸 배포 주소의 TIL 목록 (핵심 질문 6, 독서 2): ![배포 사이트](docs/screenshots/deploy-site.png)
 
 ## 13. 보너스 과제
 
