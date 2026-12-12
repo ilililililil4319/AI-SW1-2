@@ -569,6 +569,8 @@ HTTP 200  /tils/1 (새로고침 = rewrites)
 
 📸 배포 완료: ![배포](docs/screenshots/deploy.png)
 
+📸 Vercel 배포 기록: GitHub에 push할 때마다 자동으로 빌드·배포 (모두 Ready, 7~13초): ![Vercel 배포 기록](docs/screenshots/vercel-deployments.png)
+
 📸 배포 주소의 TIL 목록 (핵심 질문 6, 독서 2): ![배포 사이트](docs/screenshots/deploy-site.png)
 
 ## 13. 보너스 과제
