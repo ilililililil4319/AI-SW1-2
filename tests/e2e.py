@@ -645,13 +645,28 @@ def check_scale(browser, base):
 def check_screenshots(browser, base):
     title("화면 자동 캡처 → docs/screenshots/auto/")
     SHOTS.mkdir(parents=True, exist_ok=True)
-    rows = seed_rows(5)
-    rows[0].update(title="컴포넌트는 레고 블록", category="React", content="화면을 작은 조각으로 나누면 다시 쓸 수 있다.\n페이지는 조립만 한다.")
-    rows[1].update(title="useEffect 의존성 배열", category="React", content="[] 이면 처음 한 번, [id] 이면 id가 바뀔 때마다.")
-    rows[2].update(title="git switch -c", category="Git", content="새 브랜치를 만들고 바로 이동한다.")
+    # 화면 사진에 보일 데이터: 실제 사이트와 같은 내용(올인원 과정 핵심 질문 6개 + 독서 2개)
+    sample = [
+        ("AI-SW1-2 핵심 질문: React와 Supabase로 만든 TIL 노트", "React", "2026-12-12",
+         "컴포넌트는 다시 쓰고 고칠 곳을 한 군데로 모으려고 나눈다.\nprops는 부모가 주는 값, state는 스스로 바꾸는 값."),
+        ("AI-SW1-1 핵심 질문: HTML, CSS, JS로 만든 포트폴리오", "JavaScript", "2026-12-10",
+         "시맨틱 태그, Flexbox와 Grid, fetch와 async/await.\n이벤트 → 상태 변경 → render로 화면 고치기."),
+        ("기술보호 실전 '법률' 매뉴얼 (독서 요약)", "독서", "2026-12-09",
+         "기술보호는 '비밀로 관리하려고 노력했다'는 증거를 평소에 남기는 일.\n표시, 서약, 잠금, 비밀번호."),
+        ("판로 전쟁 (독서 요약)", "독서", "2026-11-28",
+         "매출은 '판'(팔리는 구조, 가격)과 '로'(판매 경로) 두 축.\n첫 판로는 직접 뚫는다."),
+        ("E1-3 핵심 질문: MAC 연산과 AI의 계산", "AI", "2026-11-14",
+         "같은 칸끼리 곱하고 더하는 MAC이 AI 계산의 기본.\nN이 2배면 칸은 4배, O(N²)."),
+        ("E1-2 핵심 질문 ②: 파일 저장, 예외 처리, Git 브랜치", "Git", "2026-11-10",
+         "with open + json으로 저장, try/except로 안전하게.\n브랜치에서 만들고 main에 병합."),
+        ("E1-2 핵심 질문 ①: Python 기초와 클래스", "Python", "2026-11-09",
+         "변수, 자료형, for와 while, 함수.\n클래스로 퀴즈, 게임 흐름, 저장의 책임을 나눈다."),
+        ("E1-1 핵심 질문: 터미널, 권한, Docker, Git", "Docker", "2026-11-09",
+         "절대·상대 경로, 755와 644, 커스텀 이미지.\n포트 매핑, 볼륨과 바인드 마운트."),
+    ]
     me = "11111111-1111-1111-1111-111111111111"
-    for r in rows[:3]:
-        r["user_id"] = me
+    rows = [{"id": i + 1, "title": t, "category": c, "learned_on": d, "content": body, "user_id": me,
+             "created_at": "2026-12-12T00:00:00Z", "updated_at": None} for i, (t, c, d, body) in enumerate(sample)]
     shots = []
 
     def shot(page, name, full=False):
@@ -665,7 +680,7 @@ def check_screenshots(browser, base):
     page.goto(base + "/tils")
     page.wait_for_selector(".til-card")
     shot(page, "list")
-    page.select_option("select[name=category]", "React")
+    page.select_option("select[name=category]", "독서")
     page.wait_for_function("document.querySelectorAll('.til-card').length === 2")
     shot(page, "list-filter")
     hold = new_page(browser, base, "/tils", mode="hold", debug=False)
