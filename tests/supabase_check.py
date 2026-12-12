@@ -68,12 +68,13 @@ print(f"Supabase 주소: {hide(URL)}")
 print(f"키: {hide(KEY)}  (anon/publishable 키 = 브라우저에 공개되는 키, 보안은 RLS 규칙이 맡는다)")
 
 print("\n[1] 목록 조회 (로그인 없이) GET /rest/v1/tils")
+print("    (일부만 달라고 했으므로 206 Partial Content도 정상)")
 status, rows, headers = call("GET", "/rest/v1/tils?select=id,title,category,learned_on&order=learned_on.desc,id.desc&limit=5", prefer="count=exact")
 total = headers.get("Content-Range", headers.get("content-range", "?/?")).split("/")[-1]
 print(f"HTTP {status}, 전체 {total}개 중 앞 5개:")
 for row in rows or []:
     print(f"  - #{row['id']:<4} {row['learned_on']}  [{row['category']}] {row['title']}")
-ok("원격 DB에서 목록을 받아 옴 (HTTP 200, 1개 이상)", status == 200 and isinstance(rows, list) and len(rows) > 0, f"전체 {total}개")
+ok("원격 DB에서 목록을 받아 옴 (HTTP 200/206, 1개 이상)", status in (200, 206) and isinstance(rows, list) and len(rows) > 0, f"HTTP {status}, 전체 {total}개")
 
 print("\n[2] 상세 조회 GET /rest/v1/tils?id=eq.<번호>")
 if rows:
@@ -88,11 +89,18 @@ status, body, _ = call("POST", "/rest/v1/tils", {"title": "몰래 쓰기", "cont
 print(f"HTTP {status}: {hide(json.dumps(body, ensure_ascii=False))}")
 ok("로그인 없이 등록 → 거부 (401, code 42501)", status in (401, 403) and (body or {}).get("code") == "42501")
 status, body, _ = call("DELETE", f"/rest/v1/tils?id=eq.{rows[0]['id'] if rows else 0}", prefer="return=representation")
-ok("로그인 없이 삭제 → 0줄 지워짐 (규칙에 막힘)", status in (200, 401, 403) and not body, f"HTTP {status}, 지운 줄 {len(body or [])}")
+deleted = body if isinstance(body, list) else []
+blocked = status in (401, 403) or (status == 200 and deleted == [])
+print(f"HTTP {status}: {hide(json.dumps(body, ensure_ascii=False))}")
+ok("로그인 없이 삭제 → 막힘 (GRANT가 없어 401, 또는 RLS로 0줄)", blocked, f"HTTP {status}, 지운 줄 {len(deleted)}")
+status, still, _ = call("GET", f"/rest/v1/tils?select=id&id=eq.{rows[0]['id'] if rows else 0}")
+ok("삭제 시도 뒤에도 글은 그대로", status == 200 and len(still or []) == 1)
 
 email, password = ENV.get("E2E_EMAIL"), ENV.get("E2E_PASSWORD")
 if not (email and password):
-    print("\n(E2E_EMAIL, E2E_PASSWORD 가 .env 에 없어서 로그인 후 등록/수정/삭제는 건너뜀)")
+    print("\n[중단] .env 에 E2E_EMAIL, E2E_PASSWORD 가 없습니다 (앞에 # 이 있으면 지우세요).")
+    print("       앱에서 회원가입한 테스트 계정을 적어야 로그인 후 등록/수정/삭제를 확인합니다.")
+    results.append(False)
 else:
     print(f"\n[4] 로그인 POST /auth/v1/token ({email.split('@')[0][:2]}…@{email.split('@')[-1]})")
     status, session, _ = call("POST", "/auth/v1/token?grant_type=password", {"email": email, "password": password})
