@@ -111,9 +111,13 @@ def security():
     ok(".gitignore 에 .env", ".env" in ignore)
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
     ok("Git에 올라간 파일에 .env 없음 (.env.example만)", not [f for f in tracked if f.startswith(".env") and f != ".env.example"], [f for f in tracked if f.startswith(".env")])
-    pattern = re.compile(r"eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|sb_(publishable|secret)_[A-Za-z0-9_-]{10,}|service_role")
-    leaks = [f for f in tracked if Path(ROOT / f).is_file() and f.endswith((".js", ".jsx", ".json", ".md", ".sql", ".html", ".sh", ".py")) and pattern.search((ROOT / f).read_text(encoding="utf-8", errors="ignore")) and f != "tests/static_check.py"]
-    ok("올라간 코드에 진짜 키 모양(eyJ…, sb_publishable_…, service_role) 없음", not leaks, leaks or "없음")
+    # 진짜 키 모양만 찾는다: JWT(eyJ….….), 새 키(sb_publishable_…, sb_secret_… 20자 이상).
+    # README의 설명 글(`service_role`, `sb_publishable_…` 같은 이름)은 키가 아니므로 걸리지 않게
+    pattern = re.compile(r"eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|sb_(publishable|secret)_[A-Za-z0-9_-]{20,}")
+    leaks = [f for f in tracked if Path(ROOT / f).is_file() and f.endswith((".js", ".jsx", ".json", ".md", ".sql", ".html", ".sh", ".py", ".example")) and pattern.search((ROOT / f).read_text(encoding="utf-8", errors="ignore"))]
+    ok("올라간 파일에 진짜 키 모양(eyJ….…., sb_publishable_…, sb_secret_…) 없음", not leaks, leaks or "없음")
+    code = [f for f in tracked if f.startswith("src/") and "service_role" in (ROOT / f).read_text(encoding="utf-8", errors="ignore")]
+    ok("앱 코드(src/)에 관리자 키(service_role) 사용 없음", not code, code or "없음")
     sb = read("src/lib/supabase.js")
     ok("키는 코드가 아니라 import.meta.env 에서", "import.meta.env.VITE_SUPABASE_URL" in sb and "import.meta.env.VITE_SUPABASE_ANON_KEY" in sb)
     ok("환경 변수가 빠지면 안내 화면 (ConfigErrorPage)", "missingEnv" in read("src/main.jsx"))
