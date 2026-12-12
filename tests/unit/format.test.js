@@ -24,6 +24,9 @@ test('오류 종류 나누기', () => {
   assert.equal(toAppError({ code: '42501', message: 'new row violates row-level security policy' }).kind, 'permission');
   assert.equal(toAppError({ code: 'PGRST116', message: '0 rows' }).kind, 'notfound');
   assert.equal(toAppError({ code: '500', message: 'boom' }).kind, 'unknown');
+  assert.equal(toAppError({ code: '', message: 'Invalid API key', status: 401 }).message, '키가 맞지 않습니다. 환경 변수(VITE_SUPABASE_ANON_KEY)를 확인해 주세요.');
+  assert.equal(toAppError({ code: '', message: 'Unauthorized', status: 401 }).kind, 'permission');
+  assert.match(toAppError({ code: '', message: 'Not Found', status: 404 }).message, /VITE_SUPABASE_URL/);
 });
 
 test('로그인 오류 한국어', () => {

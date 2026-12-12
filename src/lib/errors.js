@@ -14,6 +14,8 @@ const REASONS = {
   permission: '권한이 없습니다. 로그인했는지, 내가 쓴 글인지 확인해 주세요.',
   notfound: '찾는 TIL이 없습니다. 삭제되었거나 주소가 잘못되었습니다.',
   unknown: '알 수 없는 오류가 났습니다. 잠시 뒤 다시 시도해 주세요.',
+  apikey: '키가 맞지 않습니다. 환경 변수(VITE_SUPABASE_ANON_KEY)를 확인해 주세요.',
+  config: '서버 주소를 찾지 못했습니다. 환경 변수(VITE_SUPABASE_URL)를 확인해 주세요.',
 };
 
 export function toAppError(error) {
@@ -26,11 +28,15 @@ export function toAppError(error) {
   if (/failed to fetch|networkerror|network request failed|load failed|fetch/i.test(message)) {
     return new AppError('network', REASONS.network, detail);
   }
+  // 키가 틀리면 401 + "Invalid API key" → 환경 변수 문제로 알려 준다
+  if (/invalid api key|no api key/i.test(message)) return new AppError('permission', REASONS.apikey, detail);
   // 42501 = DB 권한 거부(RLS), PGRST301 = 토큰 문제, 401/403 = 인증·권한
   if (code === '42501' || code === 'PGRST301' || status === 401 || status === 403) {
     return new AppError('permission', REASONS.permission, detail);
   }
   if (code === 'PGRST116') return new AppError('notfound', REASONS.notfound, detail);
+  // 404 = 주소가 틀림(VITE_SUPABASE_URL 확인), 그 밖은 기타
+  if (status === 404) return new AppError('unknown', REASONS.config, detail);
   return new AppError('unknown', REASONS.unknown, detail);
 }
 
