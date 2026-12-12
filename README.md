@@ -2,6 +2,8 @@
 
 ### 버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기
 
+> TIL = Today I Learned, "오늘 배운 것". 하루 동안 새로 알게 된 것을 짧게 적어 두는 학습 기록 습관이에요.
+
 React로 만든 SPA "Haha의 TIL 노트"입니다. 오늘 배운 것(TIL, Today I Learned)을 Supabase에 등록·조회·수정·삭제하고, Vercel로 배포했습니다.
 
 - 🔗 배포 사이트: https://ai-sw-1-2.vercel.app
