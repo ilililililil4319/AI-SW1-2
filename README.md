@@ -9,6 +9,7 @@
 React로 만든 SPA "Haha의 TIL 노트"입니다. 오늘 배운 것(TIL, Today I Learned)을 Supabase에 등록·조회·수정·삭제하고, Vercel로 배포했습니다.
 
 - 🔗 배포 사이트: https://ai-sw-1-2.vercel.app
+- ✅ 배포 동작 확인: 배포 주소에서 조회, 등록, 수정, 삭제 9/9 통과 → [docs/logs/08_deploy.md](docs/logs/08_deploy.md), 화면은 [12-8장](#12-8-배포-vercel)
 - 📦 GitHub 저장소: https://github.com/ilililililil4319/AI-SW1-2
 - 📄 미션: 코디세이 AI/SW 기초 · 웹 기초와 프론트엔드 "버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기"
 - 🤖 실행 로그: [docs/logs/](docs/logs/)
@@ -90,7 +91,14 @@ React로 만든 SPA "Haha의 TIL 노트"입니다. 오늘 배운 것(TIL, Today 
 → props는 부모가 주는 읽기 전용 값, state는 컴포넌트가 스스로 바꾸는 값. 여러 컴포넌트가 같이 봐야 하는 값은 위로 끌어올렸다: 필터 값은 `TilListPage`(주소 `?category=`)에 두고 `FilterBar`에는 props로 내려 준다(하향), `FilterBar`는 `onChange`로 알리기만 한다(상향). 로그인 사용자처럼 앱 전체가 보는 값은 Context(`AuthContext`).
 
 #### Q3. useEffect가 언제 실행되고, 의존성과 데이터 요청은 어떤 관계인가?
-→ 화면을 그린 뒤에 실행되고, 의존성 배열 안 값이 바뀔 때마다 다시 실행된다. `useTils`는 `[category, search, sort, …]`가 의존성이라 분류를 바꾸면 자동으로 다시 요청한다. 정리 함수(`return () => { ignore = true }`)로 늦게 도착한 옛 응답이 새 결과를 덮어쓰지 않게 했다.
+→ 화면을 그린 뒤에 실행되고, 의존성 배열 안 값이 바뀔 때마다 다시 실행된다. `useTils`는 `[category, search, sort, …]`가 의존성이라 분류를 바꾸면 자동으로 다시 요청한다. 정리 함수(`return () => { ignore = true }`)로 늦게 도착한 옛 응답이 새 결과를 덮어쓰지 않게 했다. 정리 함수는 의존성이 바뀌어 effect가 다시 실행되기 직전과 화면을 떠날 때 실행된다.
+
+| 훅 | 입력 | 돌려주는 것 | 책임 |
+| --- | --- | --- | --- |
+| `useTils` | 분류, 검색어,<br>정렬, 작성자,<br>개수 | status, items,<br>total, reload,<br>loadMore | 목록 조회,<br>조건이 바뀌면<br>다시 요청, 더 보기 |
+| `useTil` | 주소의 `id` | status, til, reload | 상세 한 개 조회,<br>없는 글이면 notfound |
+| `useForm` | 처음 값,<br>검사 함수,<br>저장 함수 | values, errors,<br>submitting,<br>submitError | 입력 상태, 검사,<br>제출 중 잠금,<br>실패 문구 |
+| `useDebounce` | 값, 기다릴 시간 | 멈춘 뒤의 값 | 검색어를 다 친 뒤<br>한 번만 요청 |
 
 #### Q4. 비동기 흐름에서 로딩/성공/실패/빈 상태를 UI로 어떻게 표현했나?
 → 훅이 `status`를 `'loading' → 'success' | 'error'`로 바꾸고, 페이지는 `<StatusView>` 하나에 넘긴다. StatusView가 스피너 / "요청에 실패했습니다. 다시 시도하세요." + 이유 + 다시 시도 / "표시할 데이터가 없습니다." / 진짜 내용 중 하나를 그린다. 홈, 목록, 상세, 수정, 내 정보 5개 화면이 같은 컴포넌트를 쓴다.
@@ -554,6 +562,17 @@ HTTP 401: {"code": "42501", … "message": "permission denied for table tils"}
 ### 12-8. 배포 (Vercel)
 
 🤖 [08_deploy.md](docs/logs/08_deploy.md) — `.env`가 Git에서 빠졌는지, 진짜 값으로 빌드, 배포 주소에서 조회 → 등록 → 수정 → 삭제.
+
+배포 주소 `https://ai-sw-1-2.vercel.app`에서 실제로 확인한 것 (2026-12-12 20:58, 노트북에서 실행)
+
+| 확인한 것 | 방법 | 결과 |
+| --- | --- | --- |
+| 사이트가 열리고<br>환경 변수가 들어갔나 | 브라우저로 홈 열기 | ✅ 설정 오류 화면 없음 |
+| 목록, 상세 조회 | `/tils` → 카드 클릭 | ✅ 진짜 DB 카드 8장,<br>`/tils/14` 상세 |
+| 새로고침해도 열리나 | 상세 주소에서 새로고침,<br>`curl /tils/1` | ✅ HTTP 200<br>(`vercel.json` rewrites) |
+| 로그인 | Supabase Auth 이메일 로그인 | ✅ 로그아웃 버튼 보임 |
+| 등록 → 수정 → 삭제 | 테스트 글을 쓰고, 제목 바꾸고,<br>지우기 | ✅ 상세 이동, 새 제목,<br>목록에서 사라짐 |
+| 자동 배포 | GitHub에 push | ✅ push마다 새 배포,<br>모두 Ready (7~13초) |
 
 ```text
 $ curl … https://ai-sw-1-2.vercel.app/tils/1
