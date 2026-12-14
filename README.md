@@ -10,6 +10,7 @@ React로 만든 SPA "Haha의 TIL 노트"입니다. 오늘 배운 것(TIL, Today 
 
 - 🔗 배포 사이트: https://ai-sw-1-2.vercel.app
 - ✅ 배포 동작 확인: 배포 주소에서 조회, 등록, 수정, 삭제 9/9 통과 → [docs/logs/08_deploy.md](docs/logs/08_deploy.md), 화면은 [12-8장](#12-8-배포-vercel)
+- 🗄 백엔드 선택 이유와 연동하며 겪은 어려움 (Supabase vs Firebase): [1-1장](#1-1-백엔드-선택-supabase-vs-firebase-연동하며-겪은-어려움)
 - 📦 GitHub 저장소: https://github.com/ilililililil4319/AI-SW1-2
 - 📄 미션: 코디세이 AI/SW 기초 · 웹 기초와 프론트엔드 "버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기"
 - 🤖 실행 로그: [docs/logs/](docs/logs/)
@@ -77,6 +78,35 @@ React로 만든 SPA "Haha의 TIL 노트"입니다. 오늘 배운 것(TIL, Today 
 | `*` | Not Found | 없는 주소, 없는 글 |
 
 🔒 = 로그인해야 들어갈 수 있는 화면 (보너스: 보호 라우트)
+
+### 1-1. 백엔드 선택: Supabase vs Firebase, 연동하며 겪은 어려움
+
+미션은 Supabase 또는 Firebase 중 하나를 고르게 했습니다. 고른 기준과, 실제로 연동하면서 막힌 사례입니다.
+
+선택 기준
+
+| 기준 | Supabase (선택) | Firebase |
+| --- | --- | --- |
+| 데이터 모양 | 표(PostgreSQL): 줄 = TIL 하나 | 문서(JSON) 묶음 |
+| 이 과제에 맞나 | 데이터 1종류, 목록·필터·정렬·<br>개수 세기를 SQL로 바로 | 조건이 늘면 색인을<br>따로 만들어야 함 |
+| 권한 | RLS 규칙을 SQL로:<br>"읽기는 누구나, 수정은 내 글만" | 보안 규칙을 별도 문법으로 |
+| 설명하기 | Table Editor가 엑셀처럼 보여<br>시연에서 바로 보여 주기 쉬움 | 문서 트리라 한눈에 보기 어려움 |
+| 계정 | 새로 가입 (GitHub 로그인) | 무료 계정이 이미 있었음 |
+
+결론: Firebase 계정이 있었지만, 표로 보이고 SQL과 RLS로 목록 조회와 "내 글만" 권한을 한 파일([supabase/schema.sql](supabase/schema.sql))에 적을 수 있는 Supabase를 골랐다.
+
+연동하며 겪은 어려움 (자세한 4단계는 16장)
+
+| 사례 | 증상 | 원인 → 해결 |
+| --- | --- | --- |
+| 표 접근<br>권한 (16-5) | 표와 RLS를 만들었는데<br>홈이 "권한이 없습니다" | 2026년부터 새 프로젝트는<br>표를 API에 자동으로<br>열지 않음(42501)<br>→ `schema.sql`에 GRANT |
+| 배포 환경<br>변수 (16-6) | 내 PC는 되는데 배포 주소만<br>"알 수 없는 오류" | Vercel 키 칸에 주소를 넣음<br>→ 다시 넣고 Redeploy,<br>오류 문구에 상태 번호 반영 |
+| 남의 글 수정 | 수정 요청이 오류 없이<br>0줄만 바뀜 | RLS가 조용히 막음<br>→ 0줄이면 "권한이 없습니다"로 알림<br>(`tilApi.js`) |
+| 인터넷 끊김<br>(16-2) | 에러 화면이 7초 뒤에 나옴 | supabase-js가 조회를 3번 재시도<br>→ 기능으로 유지, 기록 |
+| 키 이름 | 대시보드는 `PUBLISHABLE_KEY`,<br>코드는 `ANON_KEY` | 값은 같은 공개 키<br>→ `.env` 이름은 그대로, 값만 복사 |
+| 가입 확인<br>메일 | 평가자가 가입 후<br>바로 못 씀 | Authentication에서<br>Confirm email 끄기 |
+| 원격 확인<br>기준 | 목록 조회가 200이 아니라 206 | 일부만 달라고 하면<br>206이 정상<br>→ 검사 기준 수정 |
+
 
 ## 2. 핵심 질문
 
