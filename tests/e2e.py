@@ -1,7 +1,7 @@
 """e2e.py — 진짜 브라우저(Chromium)를 열어 사람처럼 클릭·입력하며 React 앱을 확인한다.
 
 사용법: python tests/e2e.py <그룹> [--url 주소]
-그룹: routing, components, state, crud, form, status, render, auth, scale, screenshots, deploy
+그룹: routing, components, state, crud, form, status, render, auth, scale, files, screenshots, deploy
   --url 을 주지 않으면 앱을 테스트용으로 빌드(.e2e-dist/)하고 작은 웹 서버로 띄운다.
   Supabase는 "가짜 Supabase"(FakeSupabase)로 바꿔 끼운다 → 인터넷·계정 없이도
   등록/수정/삭제, 로그인, 로딩/에러/빈 상태를 원하는 대로 만들 수 있다.
@@ -10,6 +10,8 @@
 """
 
 import base64
+import email.parser
+import email.policy
 import functools
 import http.server
 import json
@@ -109,11 +111,13 @@ class FakeSupabase:
     """Supabase REST(/rest/v1/tils)와 로그인(/auth/v1/…)을 흉내 낸다. 진짜처럼 RLS 규칙도 지킨다.
     mode: None(정상) | 'error500' | 'offline' | 'hold'(응답 보류 = 로딩 유지) | 'slow'(0.8초 지연)"""
 
-    def __init__(self, page, rows=None, users=None, mode=None, ignore_limit=False):
+    def __init__(self, page, rows=None, users=None, mode=None, ignore_limit=False, files_setup=True):
         self.rows = [dict(r) for r in (rows if rows is not None else seed_rows(5))]
         self.users = users or {"haha@example.com": {"password": "secret123", "id": "11111111-1111-1111-1111-111111111111"}}
         self.tokens = {}  # access_token → user
         self.mode, self.ignore_limit = mode, ignore_limit
+        self.files_setup = files_setup  # False = files.sql을 아직 안 돌린 상태 흉내
+        self.file_rows, self.objects = [], {}  # 첨부: 표 til_files / 창고 'til-files' (경로 → (바이트, 형식))
         self.requests, self.waiting = [], []
         page.route(f"{FAKE_URL}/**", self.handle)
 
@@ -144,6 +148,10 @@ class FakeSupabase:
                 return self.auth(route, url)
             if url.path == "/rest/v1/tils":
                 return self.rest(route, url)
+            if url.path == "/rest/v1/til_files":
+                return self.rest_files(route, url)
+            if url.path.startswith("/storage/v1/"):
+                return self.storage(route, url)
         except Exception as error:  # 테스트 코드 실수가 화면 오류로 숨지 않게
             print("가짜 Supabase 오류:", error)
         return self.reply(route, 404, {"message": "not found"})
@@ -240,8 +248,74 @@ class FakeSupabase:
                     r.update(body)
             else:
                 self.rows = [r for r in self.rows if r not in targets]
+                ids = {r["id"] for r in targets}
+                self.file_rows = [f for f in self.file_rows if f["til_id"] not in ids]  # on delete cascade
             return self.reply(route, 200, targets)
         return self.reply(route, 405, {"message": "method"})
+
+    # --- 첨부 자료: 표 til_files (RLS: 내 것만 보기·지우기, 내 글에만 붙이기)
+    def rest_files(self, route, url):
+        request = route.request
+        if not self.files_setup:
+            return self.reply(route, 404, {"code": "PGRST205", "message": "Could not find the table 'public.til_files' in the schema cache"})
+        query = parse_qs(url.query, keep_blank_values=True)
+        user = self.current_user(request)
+        mine = [f for f in self.file_rows if user and f["user_id"] == user["id"]]
+        for key in ("til_id", "id"):
+            if key in query:
+                mine = [f for f in mine if str(f[key]) == query[key][0][3:]]
+        if request.method == "GET":
+            return self.reply(route, 200, sorted(mine, key=lambda f: f["id"]))
+        if request.method == "POST":
+            body = json.loads(request.post_data)
+            til = next((r for r in self.rows if r["id"] == body.get("til_id")), None)
+            if not user or not til or til["user_id"] != user["id"]:
+                return self.reply(route, 403, {"code": "42501", "message": 'new row violates row-level security policy for table "til_files"'})
+            row = {"id": max([f["id"] for f in self.file_rows] + [0]) + 1, "user_id": user["id"],
+                   "created_at": datetime.now(timezone.utc).isoformat(), **body}
+            self.file_rows.append(row)
+            wants_object = "vnd.pgrst.object" in request.headers.get("accept", "")
+            return self.reply(route, 201, row if wants_object else [row])
+        if request.method == "DELETE":
+            self.file_rows = [f for f in self.file_rows if f not in mine]
+            return self.reply(route, 200, [{"id": f["id"]} for f in mine])
+        return self.reply(route, 405, {"message": "method"})
+
+    # --- 첨부 자료: 창고 (올리기 POST /object/버킷/경로, 보기 주소 POST /object/sign/…, 지우기 DELETE /object/버킷)
+    def storage(self, route, url):
+        request = route.request
+        path = unquote(url.path[len("/storage/v1/"):])
+        user = self.current_user(request)
+        if not self.files_setup:
+            return self.reply(route, 400, {"statusCode": "404", "error": "Bucket not found", "message": "Bucket not found"})
+        if path.startswith("object/sign/til-files/"):
+            key = path[len("object/sign/til-files/"):]
+            if request.method == "POST":
+                if not user or not key.startswith(user["id"] + "/") or key not in self.objects:
+                    return self.reply(route, 400, {"statusCode": "404", "error": "not_found", "message": "Object not found"})
+                return self.reply(route, 200, {"signedURL": f"/object/sign/til-files/{key}?token=fake-{len(key)}"})
+            data, mime = self.objects.get(key, (b"", "text/plain"))
+            headers = {"Access-Control-Allow-Origin": "*"}
+            if "download" in parse_qs(url.query, keep_blank_values=True):
+                headers["Content-Disposition"] = "attachment"
+            return route.fulfill(status=200 if key in self.objects else 404, headers=headers, content_type=mime, body=data)
+        if path.startswith("object/til-files/") and request.method == "POST":
+            key = path[len("object/til-files/"):]
+            if not user or not key.startswith(user["id"] + "/"):
+                return self.reply(route, 400, {"statusCode": "403", "error": "Unauthorized", "message": "new row violates row-level security policy"})
+            raw = request.post_data_buffer or b""
+            message = email.parser.BytesParser(policy=email.policy.default).parsebytes(
+                f"Content-Type: {request.headers.get('content-type', '')}\r\n\r\n".encode() + raw)
+            part = next((p for p in message.iter_parts() if p.get_filename() is not None), None) if message.is_multipart() else None
+            data = part.get_payload(decode=True) if part else raw
+            mime = part.get_content_type() if part else request.headers.get("content-type", "application/octet-stream")
+            self.objects[key] = (data, mime)
+            return self.reply(route, 200, {"Id": key, "Key": f"til-files/{key}"})
+        if path == "object/til-files" and request.method == "DELETE":
+            keys = json.loads(request.post_data or "{}").get("prefixes", [])
+            gone = [k for k in keys if user and k.startswith(user["id"] + "/") and self.objects.pop(k, None) is not None]
+            return self.reply(route, 200, [{"name": k} for k in gone])
+        return self.reply(route, 404, {"statusCode": "404", "error": "not_found", "message": "unknown storage path"})
 
 
 # ------------------------------------------------------------------ 브라우저 도우미
@@ -642,6 +716,90 @@ def check_scale(browser, base):
     print("    B안은 카드 수에 비례해 느려진다. Supabase 기본 설정도 한 번에 최대 1,000줄만 보낸다.")
 
 
+HAHA = "11111111-1111-1111-1111-111111111111"
+PNG_1PX = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+
+
+def check_files(browser, base):
+    title("첨부 자료: 올리기 → 목록 → 화면에서 보기(PDF·사진·글) → 지우기, 나만 보기 (가짜 Supabase 창고)")
+    rows = seed_rows(2, owner=HAHA) + seed_rows(1, start_id=3)  # 1·2번은 내 글, 3번은 주인 없는 글
+    page = new_page(browser, base, "/tils/1", login="haha@example.com", rows=rows)
+    page.wait_for_selector(".files")
+    ok("내 글 상세: 첨부 자료 칸 + 빈 상태 문구", wait_text(page, "아직 올린 자료가 없어요."))
+
+    pdf = {"name": "정보처리기사 2026 기출.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4\n% fake\n"}
+    page.get_by_label("첨부할 파일 고르기").set_input_files(pdf)
+    page.wait_for_selector(".file-frame")
+    names = page.locator(".file-name").all_inner_texts()
+    ok("PDF 올리기 → 목록에 원래 이름(한글)", names == ["정보처리기사 2026 기출.pdf"], names)
+    keys = list(page.fake.objects)
+    ok("창고 위치 = 내아이디/1/시간-영문이름.pdf (한글 없음)", len(keys) == 1 and re.fullmatch(rf"{HAHA}/1/\d+-2026\.pdf", keys[0]) is not None, keys)
+    ok("파일 하나만 올리면 바로 펼쳐 보기: PDF는 iframe(1시간짜리 주소)", "/object/sign/til-files/" in (page.locator(".file-frame").get_attribute("src") or ""))
+    ok("보기 막대: 새 창 · 내려받기 · 닫기", all(page.locator(".file-viewer-actions").get_by_text(t).count() == 1 for t in ["새 창", "내려받기", "닫기"]))
+
+    page.get_by_label("첨부할 파일 고르기").set_input_files([
+        {"name": "판서 사진.png", "mimeType": "image/png", "buffer": PNG_1PX},
+        {"name": "요약 노트.md", "mimeType": "text/markdown", "buffer": "# 핵심 정리\nuseEffect는 그린 뒤에 실행".encode()},
+        {"name": "과제 양식.hwp", "mimeType": "application/x-hwp", "buffer": b"HWP Document File"},
+        {"name": "빈 파일.txt", "mimeType": "text/plain", "buffer": b""},
+    ])
+    page.wait_for_function("document.querySelectorAll('.file-item').length === 4")
+    ok("여러 개 한꺼번에: 4개 중 3개 올라감", page.locator(".file-item").count() == 4 and len(page.fake.objects) == 4)
+    ok("빈 파일은 막고 이유를 보여 줌", wait_text(page, "빈 파일이라 올릴 수 없습니다"))
+    ok("제목 옆 개수 (4)", "(4)" in page.locator(".files-title").inner_text())
+
+    page.get_by_role("button", name=re.compile("요약 노트.md")).click()
+    page.wait_for_selector(".file-text")
+    ok("글 파일(md) → 내용을 글자로 펼침", "useEffect는 그린 뒤에 실행" in page.locator(".file-text").inner_text())
+    page.get_by_role("button", name=re.compile("판서 사진.png")).click()
+    page.wait_for_function("document.querySelector('.file-image') && document.querySelector('.file-image').naturalWidth === 1")
+    ok("사진(png) → 그림으로 펼침", page.locator(".file-image").count() == 1 and page.locator(".file-text").count() == 0)
+    page.get_by_role("button", name=re.compile("과제 양식.hwp")).click()
+    ok("한글(hwp) → 바로 못 여는 형식 안내 + 내려받기", wait_text(page, "브라우저에서 바로 열 수 없어요"))
+    ok("내려받기 주소는 원래 이름으로 저장 (download=…)", "download=" in unquote(page.locator(".file-viewer .state a").get_attribute("href") or ""))
+    page.get_by_role("button", name="닫기").click()
+    ok("닫기 → 보기 칸이 사라짐", page.locator(".file-viewer").count() == 0)
+
+    item = page.locator(".file-item").filter(has_text="판서 사진.png")
+    item.get_by_role("button", name="삭제").click()
+    item.get_by_role("button", name="지우기").click()
+    page.wait_for_function("document.querySelectorAll('.file-item').length === 3")
+    ok("삭제(한 번 더 묻기) → 목록 3개, 창고에서도 지움", len(page.fake.objects) == 3 and len(page.fake.file_rows) == 3)
+
+    page.reload()
+    page.wait_for_selector(".file-item")
+    ok("새로고침해도 목록 유지 (DB에서 다시 읽음)", page.locator(".file-item").count() == 3)
+    ok("가로 스크롤 없음(데스크톱)", page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+    page.set_viewport_size(MOBILE)
+    page.get_by_role("button", name=re.compile("정보처리기사")).click()
+    page.wait_for_selector(".file-frame")
+    ok("휴대폰 너비에서도 가로 스크롤 없음", page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+    page.set_viewport_size(DESKTOP)
+
+    page.goto(base + "/tils/3")
+    page.wait_for_selector(".detail-title")
+    ok("남의 글(주인 없음)에는 첨부 칸이 없음", page.locator(".files").count() == 0)
+
+    page.goto(base + "/tils/1")
+    page.wait_for_selector(".file-item")
+    page.locator(".detail-actions").get_by_role("button", name="삭제").click()
+    page.get_by_role("button", name="삭제하기").click()
+    page.wait_for_url(re.compile(r"/tils$"))
+    ok("TIL 삭제 → 그 글의 첨부 파일도 창고에서 지움", len(page.fake.objects) == 0 and len(page.fake.file_rows) == 0)
+    ok("화면 오류(pageerror) 없음", not page.errors, page.errors)
+    page.context.close()
+
+    anon = new_page(browser, base, "/tils/2", rows=rows)
+    anon.wait_for_selector(".detail-title")
+    ok("로그인 안 함 → 첨부 칸 없음, 첨부 요청도 없음", anon.locator(".files").count() == 0
+       and not any("til_files" in p or "storage" in p for _, p, _ in anon.fake.requests))
+    anon.context.close()
+
+    setup = new_page(browser, base, "/tils/1", login="haha@example.com", rows=rows, files_setup=False)
+    ok("설정 SQL을 안 돌렸으면 → files.sql 실행 안내", wait_text(setup, "supabase/files.sql을 실행해 주세요"))
+    setup.context.close()
+
+
 def check_screenshots(browser, base):
     title("화면 자동 캡처 → docs/screenshots/auto/")
     SHOTS.mkdir(parents=True, exist_ok=True)
@@ -790,7 +948,7 @@ def check_deploy(browser, base):
 
 GROUPS = {"routing": check_routing, "components": check_components, "state": check_state, "crud": check_crud,
           "form": check_form, "status": check_status, "render": check_render, "auth": check_auth,
-          "scale": check_scale, "screenshots": check_screenshots, "deploy": check_deploy}
+          "scale": check_scale, "files": check_files, "screenshots": check_screenshots, "deploy": check_deploy}
 
 
 def main():
