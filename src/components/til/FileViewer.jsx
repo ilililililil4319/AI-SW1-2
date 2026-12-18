@@ -1,4 +1,4 @@
-// FileViewer — 고른 첨부 파일을 화면에 펼친다. PDF는 브라우저 PDF 보기, 사진은 그림, 글 파일은 글자,
+// FileViewer — 고른 첨부 파일을 화면에 펼친다. PDF는 쪽마다 그림으로(PdfView), 사진은 그림, 글 파일은 글자,
 // 그 밖(한글·워드 등 브라우저가 못 여는 형식)은 내려받기 버튼. 주소는 1시간짜리 비공개 주소를 그때그때 받는다.
 import { useEffect, useState } from 'react';
 import { fileUrl } from '../../lib/fileApi.js';
@@ -8,6 +8,7 @@ import { logState } from '../../lib/debug.js';
 import Button from '../ui/Button.jsx';
 import Loading from '../ui/Loading.jsx';
 import ErrorState from '../ui/ErrorState.jsx';
+import PdfView from './PdfView.jsx';
 
 export default function FileViewer({ file, onClose }) {
   const kind = fileKind(file.name, file.mime);
@@ -65,7 +66,7 @@ export default function FileViewer({ file, onClose }) {
       {view.status === 'loading' && <Loading message="파일을 여는 중…" />}
       {view.status === 'error' && <ErrorState error={view.error} onRetry={() => setRetry((n) => n + 1)} />}
       {view.status === 'success' && kind === 'pdf' && (
-        <iframe className="file-frame" src={view.url} title={file.name} />
+        <PdfView url={view.url} name={file.name} />
       )}
       {view.status === 'success' && kind === 'image' && (
         <img className="file-image" src={view.url} alt={file.name} />

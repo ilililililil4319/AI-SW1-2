@@ -1,6 +1,6 @@
 // TilFiles — 상세 화면 아래 "첨부 자료" 칸. 내 글일 때만 보인다(첨부 자료는 올린 사람만 볼 수 있음).
 // 올리기(버튼 또는 끌어다 놓기) → 목록 → 이름을 누르면 FileViewer로 화면에 펼치기, 삭제는 한 번 더 묻기.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTilFiles } from '../../hooks/useTilFiles.js';
 import { FILE_ACCEPT, FILE_MAX_MB, fileKind, formatSize, KIND_ICON } from '../../lib/fileRules.js';
 import { formatDate } from '../../lib/format.js';
@@ -16,6 +16,15 @@ export default function TilFiles({ tilId, userId }) {
   const [deleteError, setDeleteError] = useState('');
   const [dragging, setDragging] = useState(false);
   const opened = files.find((f) => f.id === openId) ?? null;
+
+  // 상세 화면에 들어오면 첫 번째 첨부 자료를 바로 펼쳐 둔다 (누르지 않아도 내용이 보이게, 처음 한 번만)
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (status === 'success' && !autoOpened.current) {
+      autoOpened.current = true; // 처음 불러왔을 때 한 번만 (나중에 올린 파일은 올리기 쪽에서 펼침)
+      if (files.length > 0) setOpenId(files[0].id);
+    }
+  }, [status, files]);
 
   const handlePick = async (event) => {
     const picked = event.target.files;

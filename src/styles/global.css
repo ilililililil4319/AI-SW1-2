@@ -204,3 +204,12 @@ textarea.input { resize: vertical; }
 .picker-item .file-label { flex: 1; }
 .picker-remove { flex: none; }
 .preview-files { margin: 10px 0 0; font-size: 0.9rem; }
+
+/* PDF를 쪽마다 그리기 (PdfView) */
+.pdf-view { background: #e5e7eb; padding: 12px; }
+.pdf-count { margin: 0 0 10px; font-size: 0.88rem; }
+.pdf-pages { display: grid; gap: 14px; }
+.pdf-page { margin: 0; }
+.pdf-page canvas { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.15); }
+.pdf-page figcaption { text-align: center; font-size: 0.8rem; margin-top: 4px; }
+.pdf-more { display: flex; justify-content: center; margin-top: 12px; }

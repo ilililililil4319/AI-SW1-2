@@ -717,6 +717,38 @@ def check_scale(browser, base):
 
 
 HAHA = "11111111-1111-1111-1111-111111111111"
+
+
+def make_pdf(pages):
+    """글꼴 없이 색 네모만 그린 진짜 PDF (쪽마다 네모 위치가 달라짐) — 외부 프로그램 없이 만든다."""
+    objs = ["<< /Type /Catalog /Pages 2 0 R >>", None]
+    kids = []
+    for n in range(pages):
+        stream = f"0.15 0.39 0.92 rg 60 {600 - (n % 10) * 50} 300 120 re f 0.9 0.2 0.2 rg 60 60 {40 + n * 10} 40 re f".encode()
+        objs.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 760] /Contents {len(objs) + 2} 0 R >>")
+        kids.append(f"{len(objs)} 0 R")
+        objs.append(b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream")
+    objs[1] = f"<< /Type /Pages /Kids [{' '.join(kids)}] /Count {pages} >>"
+    out, offsets = bytearray(b"%PDF-1.4\n"), []
+    for i, obj in enumerate(objs, 1):
+        offsets.append(len(out))
+        body = obj if isinstance(obj, bytes) else obj.encode()
+        out += f"{i} 0 obj\n".encode() + body + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode()
+    out += b"".join(f"{o:010d} 00000 n \n".encode() for o in offsets)
+    out += f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return bytes(out)
+
+
+def drawn_pages(page):
+    """그려진(흰색이 아닌 점이 있는) canvas 개수"""
+    return page.evaluate("""() => [...document.querySelectorAll('.pdf-page canvas')].filter((c) => {
+        if (!c.width) return false;
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        for (let i = 0; i < d.length; i += 4 * 97) if (d[i] < 200) return true;
+        return false;
+    }).length""")
 PNG_1PX = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
 
 
@@ -727,14 +759,21 @@ def check_files(browser, base):
     page.wait_for_selector(".files")
     ok("내 글 상세: 첨부 자료 칸 + 빈 상태 문구", wait_text(page, "아직 올린 자료가 없어요."))
 
-    pdf = {"name": "정보처리기사 2026 기출.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4\n% fake\n"}
+    pdf = {"name": "정보처리기사 2026 기출.pdf", "mimeType": "application/pdf", "buffer": make_pdf(25)}
     page.get_by_label("첨부할 파일 고르기").set_input_files(pdf)
-    page.wait_for_selector(".file-frame")
+    page.wait_for_selector(".pdf-page canvas")
+    page.wait_for_function("document.querySelectorAll('.pdf-page canvas').length === 20")
     names = page.locator(".file-name").all_inner_texts()
     ok("PDF 올리기 → 목록에 원래 이름(한글)", names == ["정보처리기사 2026 기출.pdf"], names)
     keys = list(page.fake.objects)
     ok("창고 위치 = 내아이디/1/시간-영문이름.pdf (한글 없음)", len(keys) == 1 and re.fullmatch(rf"{HAHA}/1/\d+-2026\.pdf", keys[0]) is not None, keys)
-    ok("파일 하나만 올리면 바로 펼쳐 보기: PDF는 iframe(1시간짜리 주소)", "/object/sign/til-files/" in (page.locator(".file-frame").get_attribute("src") or ""))
+    ok("파일 하나만 올리면 바로 펼쳐 보기: PDF를 TIL 노트가 직접 그림 (내려받기 없이)", page.locator(".pdf-view").count() == 1 and page.locator("iframe").count() == 0)
+    page.wait_for_function("[...document.querySelectorAll('.pdf-page canvas')].every((c) => c.dataset.drawn)", timeout=20000)
+    ok("25쪽 PDF → 처음 20쪽을 쪽마다 그림 (색이 칠해진 canvas 20개)", drawn_pages(page) == 20, drawn_pages(page))
+    ok("쪽 번호와 '전체 25쪽 중 20쪽까지'", wait_text(page, "전체 25쪽 중 20쪽까지") and wait_text(page, "1 / 25"))
+    page.get_by_role("button", name="다음 5쪽 더 보기").click()
+    page.wait_for_function("document.querySelectorAll('.pdf-page canvas').length === 25 && [...document.querySelectorAll('.pdf-page canvas')].every((c) => c.dataset.drawn)", timeout=20000)
+    ok("'다음 5쪽 더 보기' → 25쪽 모두", drawn_pages(page) == 25 and page.get_by_text("더 보기").count() == 0)
     ok("보기 막대: 새 창 · 내려받기 · 닫기", all(page.locator(".file-viewer-actions").get_by_text(t).count() == 1 for t in ["새 창", "내려받기", "닫기"]))
 
     page.get_by_label("첨부할 파일 고르기").set_input_files([
@@ -755,6 +794,7 @@ def check_files(browser, base):
     page.wait_for_function("document.querySelector('.file-image') && document.querySelector('.file-image').naturalWidth === 1")
     ok("사진(png) → 그림으로 펼침", page.locator(".file-image").count() == 1 and page.locator(".file-text").count() == 0)
     page.get_by_role("button", name=re.compile("과제 양식.hwp")).click()
+    page.wait_for_selector(".file-viewer .state")
     ok("한글(hwp) → 바로 못 여는 형식 안내 + 내려받기", wait_text(page, "브라우저에서 바로 열 수 없어요"))
     ok("내려받기 주소는 원래 이름으로 저장 (download=…)", "download=" in unquote(page.locator(".file-viewer .state a").get_attribute("href") or ""))
     page.get_by_role("button", name="닫기").click()
@@ -771,8 +811,10 @@ def check_files(browser, base):
     ok("새로고침해도 목록 유지 (DB에서 다시 읽음)", page.locator(".file-item").count() == 3)
     ok("가로 스크롤 없음(데스크톱)", page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
     page.set_viewport_size(MOBILE)
-    page.get_by_role("button", name=re.compile("정보처리기사")).click()
-    page.wait_for_selector(".file-frame")
+    ok("상세에 들어오면 첫 번째 첨부(PDF)가 저절로 펼쳐짐", page.locator(".file-item.is-open .file-name").inner_text() == "정보처리기사 2026 기출.pdf")
+    page.wait_for_selector(".pdf-page canvas")
+    page.wait_for_function("document.querySelector('.pdf-page canvas').dataset.drawn", timeout=20000)
+    ok("휴대폰 너비: PDF 쪽이 화면 너비에 맞게 그려짐", page.evaluate("document.querySelector('.pdf-page canvas').getBoundingClientRect().width <= innerWidth"))
     ok("휴대폰 너비에서도 가로 스크롤 없음", page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
     page.set_viewport_size(DESKTOP)
 
@@ -799,12 +841,18 @@ def check_files(browser, base):
     ok("설정 SQL을 안 돌렸으면 → files.sql 실행 안내", wait_text(setup, "supabase/files.sql을 실행해 주세요"))
     setup.context.close()
 
+    broken = new_page(browser, base, "/tils/1", login="haha@example.com", rows=rows)
+    broken.wait_for_selector(".files")
+    broken.get_by_label("첨부할 파일 고르기").set_input_files({"name": "깨진.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 broken"})
+    ok("깨진 PDF → 이유 + 내려받기 안내 (화면이 멈추지 않음)", wait_text(broken, "PDF를 화면에 그리지 못했어요", 15000) and not broken.errors)
+    broken.context.close()
+
     # --- 쓰기 화면에서 처음부터 첨부: 고르기 → 빼기 → 저장하면 글과 함께 올라감
     page = new_page(browser, base, "/tils/new", login="haha@example.com", rows=rows)
     page.wait_for_selector(".picker")
     ok("새 TIL 쓰기 화면에 '첨부 파일' 칸", page.get_by_text("첨부 파일").count() >= 1 and page.get_by_label("첨부할 파일 고르기").count() == 1)
     page.get_by_label("첨부할 파일 고르기").set_input_files([
-        {"name": "창업특강 자료.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 talk"},
+        {"name": "창업특강 자료.pdf", "mimeType": "application/pdf", "buffer": make_pdf(2)},
         {"name": "메모.txt", "mimeType": "text/plain", "buffer": "멘토링 메모".encode()},
         {"name": "빈.txt", "mimeType": "text/plain", "buffer": b""},
     ])
@@ -820,6 +868,8 @@ def check_files(browser, base):
     page.wait_for_selector(".detail-title")
     page.wait_for_selector(".file-item")
     new_id = int(page.url.rsplit("/", 1)[-1])
+    page.wait_for_function("document.querySelector('.pdf-page canvas') && document.querySelector('.pdf-page canvas').dataset.drawn", timeout=20000)
+    ok("쓰기 화면에서 고른 PDF → 상세에서 바로 펼쳐져 보임 (2쪽)", drawn_pages(page) == 2)
     ok("저장 → 상세로 이동, 첨부 1개가 그 글에 붙어 있음", page.locator(".file-name").all_inner_texts() == ["창업특강 자료.pdf"]
        and [f["til_id"] for f in page.fake.file_rows] == [new_id])
     ok("알림: 저장했습니다. (첨부 1개)", wait_text(page, "저장했습니다. (첨부 1개)"))
