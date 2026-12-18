@@ -1,7 +1,7 @@
 // fileRules.test.js — 첨부 파일 규칙 검사 (node --test tests/unit/*.test.js)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkFile, fileKind, formatSize, storageName, storagePath, FILE_MAX_BYTES } from '../../src/lib/fileRules.js';
+import { checkFile, fileKind, fileResultMessage, formatSize, storageName, storagePath, FILE_MAX_BYTES } from '../../src/lib/fileRules.js';
 
 test('fileKind: 형식별로 보여 주는 방법을 고른다', () => {
   assert.equal(fileKind('정보처리기사 기출.pdf', 'application/pdf'), 'pdf');
@@ -39,4 +39,12 @@ test('formatSize: 읽기 쉬운 크기', () => {
   assert.equal(formatSize(512), '512 B');
   assert.equal(formatSize(2048), '2 KB');
   assert.equal(formatSize(5 * 1024 * 1024), '5.0 MB');
+});
+
+test('fileResultMessage: 저장 뒤 알림 (첨부 개수, 실패하면 빨간 알림)', () => {
+  assert.deepEqual(fileResultMessage('저장했습니다.', 0, []), ['저장했습니다.', 'success']);
+  assert.deepEqual(fileResultMessage('저장했습니다.', 2, []), ['저장했습니다. (첨부 2개)', 'success']);
+  const [message, type] = fileResultMessage('수정했습니다.', 1, [{ name: 'a.pdf', message: '권한이 없습니다.' }]);
+  assert.equal(type, 'error');
+  assert.match(message, /파일 1개를 올리지 못했습니다.*권한이 없습니다/);
 });

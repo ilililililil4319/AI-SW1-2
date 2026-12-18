@@ -53,3 +53,9 @@ export function formatSize(bytes = 0) {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
+
+// 저장 뒤 알림 문구와 종류: [문구, 'success' | 'error'] → showToast(...결과)
+export function fileResultMessage(done, added, failed) {
+  if (failed.length === 0) return [added > 0 ? `${done} (첨부 ${added}개)` : done, 'success'];
+  return [`글은 저장했지만 파일 ${failed.length}개를 올리지 못했습니다. 상세 화면에서 다시 올려 주세요. (${failed[0].message})`, 'error'];
+}

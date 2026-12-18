@@ -407,7 +407,7 @@ def check_components(browser, base):
     page.wait_for_selector("form")
     btn_classes = [b.get_attribute("class") for b in page.locator("form .btn").all()]
     ok("Button: variant prop → primary(저장) / ghost(취소)", "btn btn-primary" in btn_classes and "btn btn-ghost" in btn_classes, btn_classes)
-    ok("Input/Select/Textarea: label prop → 라벨 4개", page.locator("form label").count() == 4)
+    ok("Input/Select/Textarea: label prop → 라벨 4개", page.locator("form label:not(.btn)").count() == 4)
     page.get_by_role("button", name="저장").click()
     ok("Input: error prop → 빨간 테두리 + 문구", page.locator(".field.has-error").count() == 3 and wait_text(page, "제목을 입력해 주세요."))
     ok("Input: hint prop → 글자 수 표시", wait_text(page, "0 / 100자"))
@@ -798,6 +798,52 @@ def check_files(browser, base):
     setup = new_page(browser, base, "/tils/1", login="haha@example.com", rows=rows, files_setup=False)
     ok("설정 SQL을 안 돌렸으면 → files.sql 실행 안내", wait_text(setup, "supabase/files.sql을 실행해 주세요"))
     setup.context.close()
+
+    # --- 쓰기 화면에서 처음부터 첨부: 고르기 → 빼기 → 저장하면 글과 함께 올라감
+    page = new_page(browser, base, "/tils/new", login="haha@example.com", rows=rows)
+    page.wait_for_selector(".picker")
+    ok("새 TIL 쓰기 화면에 '첨부 파일' 칸", page.get_by_text("첨부 파일").count() >= 1 and page.get_by_label("첨부할 파일 고르기").count() == 1)
+    page.get_by_label("첨부할 파일 고르기").set_input_files([
+        {"name": "창업특강 자료.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 talk"},
+        {"name": "메모.txt", "mimeType": "text/plain", "buffer": "멘토링 메모".encode()},
+        {"name": "빈.txt", "mimeType": "text/plain", "buffer": b""},
+    ])
+    ok("고른 파일 2개 목록 + 빈 파일은 이유와 함께 거절", page.locator(".picker-item").count() == 2 and wait_text(page, "빈 파일이라 올릴 수 없습니다"))
+    ok("미리보기에 '📎 첨부 2개'", wait_text(page, "첨부 2개"))
+    ok("저장 전에는 아무것도 올라가지 않음", len(page.fake.objects) == 0)
+    page.get_by_role("button", name="메모.txt 빼기").click()
+    ok("빼기 → 1개", page.locator(".picker-item").count() == 1)
+    page.get_by_label("제목 *").fill("창업특강 3주차")
+    page.get_by_label("분류 *").select_option("창업특강")
+    page.get_by_label("내용 *").fill("고객 인터뷰는 질문보다 듣기가 먼저")
+    page.get_by_role("button", name="저장").click()
+    page.wait_for_selector(".detail-title")
+    page.wait_for_selector(".file-item")
+    new_id = int(page.url.rsplit("/", 1)[-1])
+    ok("저장 → 상세로 이동, 첨부 1개가 그 글에 붙어 있음", page.locator(".file-name").all_inner_texts() == ["창업특강 자료.pdf"]
+       and [f["til_id"] for f in page.fake.file_rows] == [new_id])
+    ok("알림: 저장했습니다. (첨부 1개)", wait_text(page, "저장했습니다. (첨부 1개)"))
+
+    # --- 수정 화면에서도 파일 추가
+    page.get_by_role("link", name="수정").click()
+    page.wait_for_selector(".picker")
+    page.get_by_label("첨부할 파일 고르기").set_input_files({"name": "추가 사진.png", "mimeType": "image/png", "buffer": PNG_1PX})
+    page.get_by_role("button", name="수정 저장").click()
+    page.wait_for_function("document.querySelectorAll('.file-item').length === 2")
+    ok("수정 화면에서 파일 추가 → 상세에 2개, 알림 (첨부 1개)", wait_text(page, "수정했습니다. (첨부 1개)"))
+    ok("화면 오류(pageerror) 없음 (쓰기·수정)", not page.errors, page.errors)
+    page.context.close()
+
+    nosetup = new_page(browser, base, "/tils/new", login="haha@example.com", rows=rows, files_setup=False)
+    nosetup.wait_for_selector(".picker")
+    nosetup.get_by_label("첨부할 파일 고르기").set_input_files({"name": "a.pdf", "mimeType": "application/pdf", "buffer": b"%PDF"})
+    nosetup.get_by_label("제목 *").fill("설정 전 첨부")
+    nosetup.get_by_label("분류 *").select_option("기타")
+    nosetup.get_by_label("내용 *").fill("글은 저장돼야 함")
+    nosetup.get_by_role("button", name="저장").click()
+    nosetup.wait_for_selector(".detail-title")
+    ok("첨부가 실패해도 글은 저장 + 빨간 알림으로 이유", wait_text(nosetup, "파일 1개를 올리지 못했습니다") and nosetup.locator(".toast-error").count() == 1)
+    nosetup.context.close()
 
 
 def check_screenshots(browser, base):

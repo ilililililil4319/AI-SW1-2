@@ -83,3 +83,20 @@ export async function fileUrl(file, { download = false } = {}) {
   if (error) throw fileError(error);
   return data.signedUrl;
 }
+
+// 쓰기·수정 화면에서 고른 파일들을 저장 직후 차례로 올린다. 하나가 실패해도 나머지는 계속.
+// onProgress(지금 번호, 전체) → 버튼에 "파일 올리는 중 (1/3)" 표시. 결과: 올린 개수와 실패한 이름들
+export async function uploadMany({ tilId, userId, files, onProgress }) {
+  const failed = [];
+  let added = 0;
+  for (const [index, file] of files.entries()) {
+    onProgress?.(index + 1, files.length);
+    try {
+      await uploadFile({ tilId, userId, file });
+      added += 1;
+    } catch (error) {
+      failed.push({ name: file.name, message: error.message });
+    }
+  }
+  return { added, failed };
+}

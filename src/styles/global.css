@@ -189,3 +189,18 @@ textarea.input { resize: vertical; }
 .file-frame { display: block; width: 100%; height: min(80vh, 900px); border: 0; background: #fff; }
 .file-image { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto; }
 .file-text { margin: 0; padding: 16px; max-height: 70vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.92rem; line-height: 1.7; background: #fff; }
+
+/* 쓰기·수정 화면의 첨부 파일 고르기 (FilePicker) */
+.picker { border: 1px dashed var(--color-border); border-radius: 10px; padding: 12px; margin: 4px 0 16px; }
+.picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.field-label { font-weight: 700; font-size: 0.95rem; }
+.picker-head label.btn { cursor: pointer; font-weight: 600; }
+.picker-head label.btn:focus-within { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.picker-head label.is-disabled { opacity: 0.6; cursor: not-allowed; }
+.picker .files-help { margin: 8px 0 4px; }
+.picker-problems { padding-left: 18px; margin: 4px 0; }
+.picker .file-list { margin-top: 8px; }
+.picker-item { padding: 6px 8px 6px 12px; flex-wrap: nowrap; }
+.picker-item .file-label { flex: 1; }
+.picker-remove { flex: none; }
+.preview-files { margin: 10px 0 0; font-size: 0.9rem; }
